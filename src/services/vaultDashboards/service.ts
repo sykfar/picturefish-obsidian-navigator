@@ -1,7 +1,7 @@
 import { TFile, TFolder } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
 import { physicalChecker } from '../vaultCare/service';
-import { safePath } from '../vaultCare/model';
+import { MAX_NODES, MAX_NOTES, safePath } from '../vaultCare/model';
 import { DASHBOARD_NOTE, dashboardConfig, excludedFromTasks, taskRecords, type DashboardConfig, type TaskRecord, type Scope, type Page } from './model';
 
 const TASKFORGE_SETTINGS = 'TaskForge/Settings/settings.json';
@@ -30,7 +30,7 @@ export class DashboardService {
         let visited = 0;
         let skipped = 0;
         const walk = async (node: TFile | TFolder): Promise<void> => {
-            if (!safePath(node.path) || visited >= 25000 || files.size >= 5000) return;
+            if (!safePath(node.path) || visited >= MAX_NODES || files.size >= MAX_NOTES) return;
             if (!(await physical(node.path))) {
                 skipped++;
                 return;
@@ -44,7 +44,7 @@ export class DashboardService {
             } else {
                 for (const child of node.children) {
                     if (safePath(child.path) && (child instanceof TFile || child instanceof TFolder)) await walk(child);
-                    if (visited >= 25000 || files.size >= 5000) break;
+                    if (visited >= MAX_NODES || files.size >= MAX_NOTES) break;
                 }
             }
         };
@@ -53,7 +53,7 @@ export class DashboardService {
             if (node instanceof TFile || node instanceof TFolder) await walk(node);
             else warnings.push(`Bereich nicht eingerichtet: ${path}`);
         }
-        if (visited >= 25000 || files.size >= 5000) warnings.push('Auswertung begrenzt: Quellen verkleinern.');
+        if (visited >= MAX_NODES || files.size >= MAX_NOTES) warnings.push('Auswertung begrenzt: Quellen verkleinern.');
         if (skipped) warnings.push(`${skipped} verknüpfte oder nicht zugängliche Pfade ausgelassen.`);
         return { files: [...files.values()], warnings };
     }

@@ -107,6 +107,14 @@ export interface ReleaseNote {
  */
 const RELEASE_NOTES: ReleaseNote[] = [
     {
+        version: '0.7.1',
+        date: '2026-12-27',
+        showOnUpdate: false,
+        fixed: [
+            'Dashboards, Aufgaben und „Lose Enden“ lesen wieder alle konfigurierten Bereiche. Bisher war nach 5.000 Notizen Schluss, spätere Ordner fehlten.'
+        ]
+    },
+    {
         version: '0.7.0',
         date: '2026-10-10',
         showOnUpdate: true,

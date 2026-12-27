@@ -59,3 +59,19 @@ it('checks direct targets before content reads and fails closed if the configura
     await expect(service.read(new TFile('TaskForge/T.md'))).rejects.toThrow();
     expect(read).not.toHaveBeenCalled();
 });
+it('reads every configured source even when the first folder holds more than 5,000 notes', async () => {
+    Reflect.set(Platform, 'isDesktop', true);
+    const first = new TFolder('02 Projekte');
+    first.children = Array.from({ length: 6000 }, (_, i) => new TFile(`02 Projekte/${i}.md`));
+    const second = new TFolder('05 Daily Notes');
+    second.children = [new TFile('05 Daily Notes/2026-12-27.md')];
+    const files = new Map([first, second].map(folder => [folder.path, folder]));
+    vi.stubGlobal('window', { require: () => ({ lstat: async () => ({ isSymbolicLink: () => false }) }) });
+    const adapter = Object.assign(new FileSystemAdapter(), { getFullPath: (p: string) => '/vault/' + p });
+    const plugin = {
+        app: { vault: { adapter, getAbstractFileByPath: (p: string) => files.get(p) } }
+    } as unknown as NotebookNavigatorPlugin;
+    const result = await new DashboardService(plugin).collectRoots(['02 Projekte', '05 Daily Notes']);
+    expect(result.files).toHaveLength(6001);
+    expect(result.warnings).toEqual([]);
+});
