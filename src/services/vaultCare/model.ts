@@ -1,6 +1,13 @@
 import { scanCitations } from './citations';
 import { isMap, isScalar, LineCounter, parseDocument } from 'yaml';
 
+/**
+ * Safety limits for one evaluation run. They stop runaway scans, they are not meant to be reached:
+ * a cut-off silently drops every source folder after the one that fills it.
+ */
+export const MAX_NOTES = 25000;
+export const MAX_NODES = 100000;
+
 export const CARE_NOTE = 'Dashboard/Lose Enden.md';
 export const REGISTRY_NOTE = '04 Ressourcen/Software-Entwicklung/Notiztypen und Prüfprofile.md';
 const ROOTS = [

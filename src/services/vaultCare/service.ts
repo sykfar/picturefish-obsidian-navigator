@@ -2,6 +2,8 @@ import { FileSystemAdapter, Platform, TFile, TFolder } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
 import {
     CARE_NOTE,
+    MAX_NODES,
+    MAX_NOTES,
     REGISTRY_NOTE,
     connect,
     config,
@@ -111,7 +113,7 @@ export class CareService {
             skipped = 0;
         const walk = async (node: TFile | TFolder): Promise<void> => {
             if (!safePath(node.path) || (!cfg.archive && (node.path === '06 Archiv' || node.path.startsWith('06 Archiv/')))) return;
-            if (++visited > 25000 || files.size >= 5000) {
+            if (++visited > MAX_NODES || files.size >= MAX_NOTES) {
                 capped = true;
                 return;
             }
@@ -136,7 +138,11 @@ export class CareService {
             else warnings.push(`Bereich fehlt: ${path}`);
             if (capped) break;
         }
-        if (capped) warnings.push('Prüfung begrenzt: maximal 5.000 Notizen / 25.000 Knoten. Bereich verkleinern.');
+        if (capped) {
+            warnings.push(
+                `Prüfung begrenzt: maximal ${MAX_NOTES.toLocaleString('de-DE')} Notizen / ${MAX_NODES.toLocaleString('de-DE')} Knoten. Bereich verkleinern.`
+            );
+        }
         if (skipped) warnings.push(`${skipped} Verknüpfungen oder nicht zugängliche Pfade ausgelassen.`);
         const notes: Note[] = [];
         const pending = [...files.values()];
