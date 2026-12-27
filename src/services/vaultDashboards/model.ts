@@ -56,9 +56,7 @@ export type TaskAudience = 'ich' | 'ki' | 'alle';
  */
 export function excludedFromTasks(path: string, folders: string[]): boolean {
     const segments = path.split('/').slice(0, -1);
-    return folders.some(folder =>
-        folder.includes('/') ? path.startsWith(`${folder.replace(/\/+$/, '')}/`) : segments.includes(folder)
-    );
+    return folders.some(folder => (folder.includes('/') ? path.startsWith(`${folder.replace(/\/+$/, '')}/`) : segments.includes(folder)));
 }
 /** `#an/ki` exactly; `#ki` or `#an/kinderbuch` are topics, not assignments. */
 const AI_TAG = /(?:^|\s)#an\/ki(?=$|[\s,.;:!?)\]])/i;
