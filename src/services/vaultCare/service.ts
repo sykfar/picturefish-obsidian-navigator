@@ -138,7 +138,10 @@ export class CareService {
             else warnings.push(`Bereich fehlt: ${path}`);
             if (capped) break;
         }
-        if (capped) warnings.push(`Prüfung begrenzt: maximal ${MAX_NOTES.toLocaleString('de-DE')} Notizen / ${MAX_NODES.toLocaleString('de-DE')} Knoten. Bereich verkleinern.`);
+        if (capped)
+            warnings.push(
+                `Prüfung begrenzt: maximal ${MAX_NOTES.toLocaleString('de-DE')} Notizen / ${MAX_NODES.toLocaleString('de-DE')} Knoten. Bereich verkleinern.`
+            );
         if (skipped) warnings.push(`${skipped} Verknüpfungen oder nicht zugängliche Pfade ausgelassen.`);
         const notes: Note[] = [];
         const pending = [...files.values()];

@@ -402,6 +402,7 @@ class HomeView extends MarkdownRenderChild {
                     const open = taskList(result.records, 'home');
                     const rows = content.createDiv({ cls: 'pf-home-task-rows' });
                     // Always opens on "Ich" (UC-0185): the choice is deliberately not remembered.
+                    cardHeader.addClass('pf-home-card-header-seg');
                     const seg = cardHeader.createDiv({ cls: 'pf-home-seg', attr: { role: 'radiogroup', 'aria-label': text().audience } });
                     const draw = (audience: TaskAudience) => {
                         rows.empty();
