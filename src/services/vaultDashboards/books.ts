@@ -19,6 +19,12 @@ export function bookRead(page: Record<string, unknown>): boolean {
     }
     return ['gelesen', 'abgeschlossen', 'done', 'read'].includes(text(page.lesestatus ?? page.status).toLowerCase());
 }
+/** Reading list of the homepage: books follow bookRead(), articles only have a status. */
+export function isOpenReading(data: Record<string, unknown>): boolean {
+    if (data.type === 'buch') return !bookRead(data);
+    if (data.type !== 'zeitschriftenartikel') return false;
+    return !['gelesen', 'abgeschlossen', 'done'].includes(text(data.lesestatus ?? data.status));
+}
 export function classifyBook(page: Page) {
     const title = text(page.titel) || page.file.name;
     const tags = values(page.themen)
