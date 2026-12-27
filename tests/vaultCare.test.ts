@@ -183,6 +183,8 @@ describe('lossless type preview and confirmation', () => {
             '---\ntype: |\n  old\n---\nBody'
         ])
             expect(() => patchType(original, 'knowledge')).toThrow();
+        // Prepending a block key to a flow map would write invalid YAML.
+        expect(() => patchType('---\n{status: draft}\n---\nBody', 'note')).toThrow('Kurzform');
         expect(() => applyType('Changed', 'Original', 'note')).toThrow('inzwischen');
         expect(() => patchType('Body', 'x\nstatus: bad')).toThrow();
     });
