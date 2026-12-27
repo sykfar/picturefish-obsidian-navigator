@@ -427,6 +427,7 @@ export function patchType(content: string, type: string): string {
     const doc = parseDocument(fm.yaml, { uniqueKeys: true });
     if (doc.errors.length || !isMap(doc.contents)) throw new Error('YAML zuerst im Quelltext korrigieren.');
     const pair = doc.contents.items.find(p => isScalar(p.key) && p.key.value === 'type');
+    if (!pair && doc.contents.flow) throw new Error('Eigenschaften in Kurzform { … } bitte im Quelltext bearbeiten.');
     if (!pair) return `${content.slice(0, fm.start)}type: ${JSON.stringify(type)}${newline}${content.slice(fm.start)}`;
     if (
         !isScalar(pair.value) ||
