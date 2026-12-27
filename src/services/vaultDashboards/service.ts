@@ -2,7 +2,16 @@ import { TFile, TFolder } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
 import { physicalChecker } from '../vaultCare/service';
 import { safePath } from '../vaultCare/model';
-import { DASHBOARD_NOTE, dashboardConfig, excludedFromTasks, taskRecords, type DashboardConfig, type TaskRecord, type Scope, type Page } from './model';
+import {
+    DASHBOARD_NOTE,
+    dashboardConfig,
+    excludedFromTasks,
+    taskRecords,
+    type DashboardConfig,
+    type TaskRecord,
+    type Scope,
+    type Page
+} from './model';
 
 const TASKFORGE_SETTINGS = 'TaskForge/Settings/settings.json';
 

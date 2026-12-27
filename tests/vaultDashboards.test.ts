@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { byAudience, dashboardConfig, excludedFromTasks, taskRecords, taskState, taskList, type Page } from '../src/services/vaultDashboards/model';
+import {
+    byAudience,
+    dashboardConfig,
+    excludedFromTasks,
+    taskRecords,
+    taskState,
+    taskList,
+    type Page
+} from '../src/services/vaultDashboards/model';
 import { classifyBook, bookRead } from '../src/services/vaultDashboards/books';
 const cfg = () => ({
     entries: [{ path: 'Dashboard/Book.md', label: 'Book', area: 'sources' }],
@@ -82,7 +90,11 @@ it('separates tasks for the AI by the exact #an/ki tag and keeps everything else
         ),
         ...taskRecords('TaskNotes/Tasks/Gross.md', { type: 'task', title: 'Große KI-Aufgabe', tags: ['task', 'an/ki'] }, '')
     ];
-    expect(records.filter(r => r.forAi).map(r => r.text)).toEqual(['Upload-Aufräumer erweitern #an/ki', 'Migration schreiben #An/KI, danach Test', 'Große KI-Aufgabe']);
+    expect(records.filter(r => r.forAi).map(r => r.text)).toEqual([
+        'Upload-Aufräumer erweitern #an/ki',
+        'Migration schreiben #An/KI, danach Test',
+        'Große KI-Aufgabe'
+    ]);
     expect(byAudience(records, 'ich')).toHaveLength(3);
     expect(byAudience(records, 'ki')).toHaveLength(3);
     expect(byAudience(records, 'alle')).toHaveLength(6);

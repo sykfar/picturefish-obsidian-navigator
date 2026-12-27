@@ -11117,17 +11117,17 @@ settings:
 .pf-home-card-header small {
     flex-shrink: 0;
 }
-.pf-home-card-header:has(.pf-home-seg) {
+.pf-home-card-header.pf-home-card-header-seg {
     flex-wrap: wrap;
     align-items: center;
 }
-.pf-home-card-header:has(.pf-home-seg) h2 {
+.pf-home-card-header.pf-home-card-header-seg h2 {
     margin-right: auto;
 }
 .pf-home-card-header .pf-home-seg {
     order: 1;
 }
-.pf-home-card-header:has(.pf-home-seg) small {
+.pf-home-card-header.pf-home-card-header-seg small {
     order: 2;
 }
 /* Ich · KI · Alle (UC-0185) */
