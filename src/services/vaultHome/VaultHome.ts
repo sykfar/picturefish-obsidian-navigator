@@ -8,6 +8,7 @@ import { CARE_NOTE } from '../vaultCare/model';
 import { DashboardSettings, dashboardModule } from '../vaultDashboards/VaultDashboards';
 import { byAudience, taskList, type TaskAudience } from '../vaultDashboards/model';
 import { DashboardService } from '../vaultDashboards/service';
+import { isOpenReading } from '../vaultDashboards/books';
 
 const scalar = (value: unknown): string => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
 const text = () =>
@@ -341,6 +342,7 @@ class HomeView extends MarkdownRenderChild {
                 : await homeFiles(this.plugin, module.folders, module.id);
             const content = card.createDiv({ cls: 'pf-home-list' });
             let count = 0;
+            let taskSources = '—';
             try {
                 if (module.id === 'loose') {
                     const snapshot = await careService(this.plugin).scan();
@@ -381,11 +383,7 @@ class HomeView extends MarkdownRenderChild {
                                 ['aktiv', 'active', 'in-arbeit'].includes(scalar(data.status))
                             );
                         case 'reading':
-                            return (
-                                ['buch', 'zeitschriftenartikel'].includes(String(data.type)) &&
-                                !(data.type === 'buch' && this.plugin.dashboard?.bookRead(data)) &&
-                                !['gelesen', 'abgeschlossen', 'done'].includes(String(data.lesestatus ?? data.status))
-                            );
+                            return isOpenReading(data);
                         case 'freshness':
                             return (
                                 ['knowledge', 'decision', 'learning'].includes(String(data.type)) &&
@@ -396,6 +394,8 @@ class HomeView extends MarkdownRenderChild {
                     }
                 });
                 if (module.id === 'tasks' && this.plugin.dashboard) {
+                    // Inside the guarded block: a missing configuration must only affect this card.
+                    taskSources = (await this.plugin.dashboard.service.config()).sources.tasks.join(', ') || '—';
                     const result = await this.plugin.dashboard.service.tasks();
                     if (revision !== this.revision) return;
                     warnings.push(...result.warnings);
@@ -505,7 +505,7 @@ class HomeView extends MarkdownRenderChild {
             }
             if (!count) content.createEl('p', { text: text().empty, cls: 'pf-home-empty' });
             card.createEl('small', {
-                text: `${text().sources}: ${module.id === 'tasks' ? ((await this.plugin.dashboard?.service.config())?.sources.tasks.join(', ') ?? '—') : module.id === 'freshness' ? `Lose Enden · ${module.folders.join(', ')}` : module.folders.join(', ') || '—'}`
+                text: `${text().sources}: ${module.id === 'tasks' ? taskSources : module.id === 'freshness' ? `Lose Enden · ${module.folders.join(', ')}` : module.folders.join(', ') || '—'}`
             });
             for (const warning of warnings) card.createEl('p', { text: warning, cls: 'pf-home-warning' });
         }

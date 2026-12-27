@@ -8,7 +8,7 @@ import {
     taskList,
     type Page
 } from '../src/services/vaultDashboards/model';
-import { classifyBook, bookRead } from '../src/services/vaultDashboards/books';
+import { classifyBook, bookRead, isOpenReading } from '../src/services/vaultDashboards/books';
 const cfg = () => ({
     entries: [{ path: 'Dashboard/Book.md', label: 'Book', area: 'sources' }],
     favorites: ['Dashboard/Book.md', 'Dashboard/Book.md'],
@@ -65,6 +65,15 @@ it('all book perspectives preserve explicit classifications and treat false read
     expect(bookRead({ gelesen: false, lesestatus: 'gelesen' })).toBe(false);
     expect(bookRead({ gelesen: ' true ' })).toBe(true);
     expect(bookRead({ lesestatus: 'gelesen' })).toBe(true);
+});
+
+it('lists open reading on the homepage with the same book status as the dashboards', () => {
+    expect(isOpenReading({ type: 'buch', gelesen: false, lesestatus: 'gelesen' })).toBe(true);
+    expect(isOpenReading({ type: 'buch', gelesen: true })).toBe(false);
+    expect(isOpenReading({ type: 'buch', lesestatus: 'gelesen' })).toBe(false);
+    expect(isOpenReading({ type: 'zeitschriftenartikel', lesestatus: 'offen' })).toBe(true);
+    expect(isOpenReading({ type: 'zeitschriftenartikel', status: 'gelesen' })).toBe(false);
+    expect(isOpenReading({ type: 'learning' })).toBe(false);
 });
 
 it('keeps project groups contiguous across different due dates', () => {
