@@ -34,4 +34,4 @@ Die Anzeige von MarkdownPoint-Präsentationen in der Notizliste ist enthalten. S
 - 2.622 Tests, ESLint, Stylelint, tsc, Knip, Prettier und Produktionsbuild.
 - Obsidian 1.16.2 auf macOS mit eigenem Profil und künstlichem Test-Vault: Navigator hell und dunkel, Startseite, „Lose Enden“, Dialog für neue Notizen, Einstellungen. Nach einem Neustart keine externen Anfragen. Beim allerersten Start lädt der Willkommensdialog wie bisher ein Vorschaubild von YouTube.
 - Echtes iPad mit Obsidian 1.13, geprüft am 29.12.2026 nach dem Merge: Navigator im Quer- und Hochformat, Startseite, Dashboards und „Lose Enden“, Dialog für neue Notizen mit Bildschirmtastatur, Notiz aus Vorlage, Einstellungen.
-- Das iPhone ist nicht geprüft.
+- Echtes iPhone mit Obsidian 1.13 im Hochformat, geprüft am 29.12.2026: Navigator mit einer Spalte, Startseite, Dashboards und „Lose Enden“, Dialog für neue Notizen mit Bildschirmtastatur, Notiz aus Vorlage, Einstellungen. Fehlt die Ansicht in der Seitenleiste, öffnet sie der Befehl „Öffnen“.

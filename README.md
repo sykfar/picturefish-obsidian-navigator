@@ -16,7 +16,7 @@
 
 The functional base corresponds to Notebook Navigator 3.6.2, without its MarkdownPoint banner. See [upstream integration](docs/upstream-3.6.2-integration.md). The interface is bundled in English and German.
 
-**Status:** 0.8.0 requires Obsidian 1.13 and has been checked in Obsidian on macOS and on a physical iPad. Verification on an iPhone is still pending. The latest packaged [GitHub release](https://github.com/sykfar/picturefish-obsidian-navigator/releases) is 0.2.3; newer versions are built from source.
+**Status:** 0.8.0 requires Obsidian 1.13 and has been checked in Obsidian on macOS and on a physical iPad and iPhone. The latest packaged [GitHub release](https://github.com/sykfar/picturefish-obsidian-navigator/releases) is 0.2.3; newer versions are built from source.
 
 The rest of this page is the Notebook Navigator documentation, adjusted where the fork differs. Command names, tutorials, badges and support links refer to the original project. Please report problems with this fork [in this repository](https://github.com/sykfar/picturefish-obsidian-navigator/issues), not to the original author.
 
