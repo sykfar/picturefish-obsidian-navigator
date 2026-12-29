@@ -81,13 +81,14 @@ In place:
 - no secret storage;
 - no automatic remote AI;
 - icon packs disabled by default;
+- release check and external feature images disabled by default (after version 0.7.1; existing installations keep their
+  stored choice);
 - release artifacts built and attested by GitHub Actions.
 
 Targets that 0.7.1 does not meet yet:
 
-- no external request in the default configuration. The release check and the download of external feature images are
-  currently enabled by default, and the welcome dialog loads a YouTube thumbnail on first launch. Both settings can be
-  turned off; see section 11 of the [README](README.md#11-network-and-diagnostics-disclosure);
+- no external request in the default configuration. The welcome dialog still loads a YouTube thumbnail on first launch;
+  see section 11 of the [README](README.md#11-network-and-diagnostics-disclosure);
 - protected-path policy for every mutation entry point;
 - optional `do-not-index` paths for the Picturefish index;
 - preview for every batch change;

@@ -535,7 +535,7 @@ export function applyExistingUserDefaults(params: { settings: NotebookNavigatorS
 
     // Initialize update check setting with default value for existing users
     if (typeof settings.checkForUpdatesOnStart !== 'boolean') {
-        settings.checkForUpdatesOnStart = true;
+        settings.checkForUpdatesOnStart = DEFAULT_SETTINGS.checkForUpdatesOnStart;
     }
 
     if (!isTextCountDisplay(settings.textCountDisplay)) {

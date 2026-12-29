@@ -144,6 +144,23 @@ describe('PluginSettingsController.prepareImportedUiScalePersistence', () => {
 });
 
 describe('PluginSettingsController.loadSettings', () => {
+    it.each([
+        { stored: { checkForUpdatesOnStart: true, downloadExternalFeatureImages: true }, expected: true },
+        { stored: {}, expected: false }
+    ])('keeps stored external request settings and falls back to off: $expected', async ({ stored, expected }) => {
+        const controller = new PluginSettingsController({
+            keys: STORAGE_KEYS,
+            loadData: vi.fn(async () => ({ ...stored })),
+            saveData: vi.fn().mockResolvedValue(undefined),
+            mirrorUXPreferences: vi.fn()
+        });
+
+        await controller.loadSettings();
+
+        expect(controller.settings.checkForUpdatesOnStart).toBe(expected);
+        expect(controller.settings.downloadExternalFeatureImages).toBe(expected);
+    });
+
     it('merges legacy pinned collapse state into the existing vault-local record', async () => {
         mockLocalStorageStore.set(STORAGE_KEYS.collapsedPinnedContextsKey, {
             'folder:/': true

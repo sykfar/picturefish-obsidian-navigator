@@ -240,7 +240,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     showReleaseNotes: true,
 
     // Advanced tab
-    checkForUpdatesOnStart: true,
+    checkForUpdatesOnStart: false,
 
     // Navigation pane tab - Appearance
     pinNavigationBanner: true,
@@ -382,7 +382,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     featureImageSize: '64',
     featureImagePixelSize: '256',
     forceSquareFeatureImage: true,
-    downloadExternalFeatureImages: true,
+    downloadExternalFeatureImages: false,
     showFileTags: true,
     colorFileTags: true,
     prioritizeColoredFileTags: true,
