@@ -284,6 +284,7 @@ export interface LocalStorageKeys {
     databaseSchemaVersionKey: string;
     databaseContentVersionKey: string;
     frontmatterMetadataCacheSignatureKey: string;
+    tagSourceCacheKey: string;
     cacheRebuildNoticeKey: string;
     debugLoggingEnabledKey: string;
     lastShownVersionKey: string;
@@ -308,6 +309,7 @@ export interface LocalStorageKeys {
     calendarPlacementKey: string;
     calendarLeftPlacementKey: string;
     calendarWeeksToShowKey: string;
+    defaultListModeKey: string;
     compactItemHeightKey: string;
     compactItemHeightScaleTextKey: string;
     featureImageSizeKey: string;
@@ -351,6 +353,7 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     databaseSchemaVersionKey: `${PRODUCT_STORAGE_PREFIX}-db-schema-version`,
     databaseContentVersionKey: `${PRODUCT_STORAGE_PREFIX}-db-content-version`,
     frontmatterMetadataCacheSignatureKey: `${PRODUCT_STORAGE_PREFIX}-frontmatter-metadata-cache-signature`,
+    tagSourceCacheKey: `${PRODUCT_STORAGE_PREFIX}-tag-source-cache`,
     cacheRebuildNoticeKey: `${PRODUCT_STORAGE_PREFIX}-cache-rebuild-notice`,
     debugLoggingEnabledKey: `${PRODUCT_STORAGE_PREFIX}-debug-logging-enabled`,
     lastShownVersionKey: `${PRODUCT_STORAGE_PREFIX}-last-shown-version`,
@@ -375,6 +378,7 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     calendarPlacementKey: `${PRODUCT_STORAGE_PREFIX}-calendar-placement`,
     calendarLeftPlacementKey: `${PRODUCT_STORAGE_PREFIX}-calendar-left-placement`,
     calendarWeeksToShowKey: `${PRODUCT_STORAGE_PREFIX}-calendar-weeks-to-show`,
+    defaultListModeKey: `${PRODUCT_STORAGE_PREFIX}-default-list-mode`,
     compactItemHeightKey: `${PRODUCT_STORAGE_PREFIX}-compact-item-height`,
     compactItemHeightScaleTextKey: `${PRODUCT_STORAGE_PREFIX}-compact-item-height-scale-text`,
     featureImageSizeKey: `${PRODUCT_STORAGE_PREFIX}-feature-image-size`,

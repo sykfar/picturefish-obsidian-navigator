@@ -7,16 +7,17 @@ Picturefish Obsidian Navigator is an independent fork of
 
 | Field                | Value                                                |
 | -------------------- | ---------------------------------------------------- |
-| Picturefish version  | `0.7.1`                                              |
-| Integrated release   | `3.4.3` (`202330738cf7afeedbf3990f623b44eea992233b`) |
-| Integrated on        | 2026-10-04, in `main` since 2026-12-27               |
-| Method               | Selective three-way file comparison, not a Git merge |
-| Latest upstream seen | `3.6.2` on 2026-12-29, not reviewed                  |
+| Picturefish version  | `0.8.0`                                              |
+| Integrated release   | `3.6.2` (`af3d8285a49ed35947f82efc2cc4523f993e0b21`) |
+| Integrated on        | 2026-12-29                                           |
+| Method               | Three-way merge against 3.4.3, squashed              |
+| Latest upstream seen | `3.6.2` on 2026-12-29                                |
 
-`main` accepts squash merges only, so it does not contain the upstream commits of 3.4.3 and Git cannot tell that the
+`main` accepts squash merges only, so it does not contain the upstream commits of 3.6.2 and Git cannot tell that the
 release is integrated. The integrated release is therefore also recorded in
 [.github/upstream-baseline.json](.github/upstream-baseline.json). What was taken over and what Picturefish keeps is
-recorded in [docs/upstream-3.4.3-integration.md](docs/upstream-3.4.3-integration.md).
+recorded in [docs/upstream-3.6.2-integration.md](docs/upstream-3.6.2-integration.md) and, for the earlier step,
+[docs/upstream-3.4.3-integration.md](docs/upstream-3.4.3-integration.md).
 
 ## Initial baseline
 
@@ -58,7 +59,7 @@ The `upstream` remote is read-only by policy. Contributors must never push to it
 1. Fetch upstream tags without rewriting them.
 2. Create `integration/upstream-<version>` from the current Picturefish main branch.
 3. Merge the selected reviewed upstream release into the integration branch, or port it selectively when the histories
-   conflict, as done for 3.4.3.
+   conflict. For 3.6.2 the merge used 3.4.3 as the base; 3.4.3 itself was ported selectively.
 4. Resolve conflicts with explicit notes for every Picturefish behavior that is retained.
 5. Run upstream and Picturefish tests, security checks, migration tests, and performance benchmarks.
 6. Merge through review without rewriting published main history.
@@ -86,7 +87,7 @@ planning assumes long-term ownership of all fork-specific changes.
 - **D — UI forks:** substantial divergence in existing React components.
 
 The initial target was at least 70 percent of Picturefish code in category A and no more than ten documented category-C
-or category-D hotspots before the first alpha. It has not been measured for 0.7.1.
+or category-D hotspots before the first alpha. It has not been measured since.
 
 ## Attribution and license
 

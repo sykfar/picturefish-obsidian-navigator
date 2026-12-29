@@ -52,6 +52,9 @@ function getCommandSpecs(): NavigatorCommandSpec[] {
         { id: 'open-monthly-note', name: strings.commands.openMonthlyNote },
         { id: 'open-quarterly-note', name: strings.commands.openQuarterlyNote },
         { id: 'open-yearly-note', name: strings.commands.openYearlyNote },
+        { id: 'open-next-periodic-note', name: strings.commands.openNextPeriodicNote, checkable: true },
+        { id: 'open-previous-periodic-note', name: strings.commands.openPreviousPeriodicNote, checkable: true },
+        { id: 'open-parent-periodic-note', name: strings.commands.openParentPeriodicNote, checkable: true },
         { id: 'select-profile', name: strings.commands.selectVaultProfile },
         { id: 'select-profile-1', name: strings.commands.selectVaultProfile1 },
         { id: 'select-profile-2', name: strings.commands.selectVaultProfile2 },
@@ -115,7 +118,8 @@ function captureCommandHandlers(plugin: NotebookNavigatorPlugin): Map<string, Co
 
     try {
         const { default: registerNavigatorCommandHandlers } =
-            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Command handlers stay out of startup and load on first command use.
+            // Command handlers stay out of startup and load on the first availability check or run, both synchronous.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded on first use
             require('./navigatorCommandHandlers') as typeof import('./navigatorCommandHandlers');
         registerNavigatorCommandHandlers(plugin);
     } finally {

@@ -25,7 +25,6 @@ import type {
     SettingTextControl,
     SettingToggleControl
 } from 'obsidian';
-import { requireApiVersion } from 'obsidian';
 import { DEFAULT_SETTINGS } from './defaultSettings';
 import type { NotebookNavigatorSettings } from './types';
 import { normalizeOptionalVaultFolderPath } from '../utils/pathUtils';
@@ -101,7 +100,6 @@ const BOOLEAN_SETTING_KEYS = [
     'scopePropertiesToCurrentContext',
     'showSectionIcons',
     'showShortcuts',
-    'skipAutoScroll',
     'showRecentNotes',
     'pinRecentNotesWithShortcuts',
     'calendarEnabled',
@@ -142,11 +140,13 @@ const BOOLEAN_SETTING_KEYS = [
     'prioritizeColoredFileTags',
     'showFileTagAncestors',
     'showFileTagsInCompactMode',
+    'fileTagClickSelectsTag',
     'showFileProperties',
     'colorFileProperties',
     'prioritizeColoredFileProperties',
     'showFilePropertiesInCompactMode',
     'showPropertiesOnSeparateRows',
+    'filePropertyClickSelectsProperty',
     'enablePropertyInternalLinks',
     'enablePropertyExternalLinks',
     'showFileDate',
@@ -197,10 +197,10 @@ const STRING_SETTING_KEYS = [
     'characterCountSpaces',
     'alphabeticalDateMode',
     'listPaneTitle',
-    'defaultListMode',
     'propertySortSecondary',
     'manualSortNewNotePlacement',
-    'collapseBehavior'
+    'collapseBehavior',
+    'tagSource'
 ] as const satisfies readonly SettingsKeyOfType<string>[];
 
 type NativeBooleanControlKey = (typeof BOOLEAN_SETTING_KEYS)[number];
@@ -229,10 +229,10 @@ const STRING_SETTING_OPTIONS: Partial<Record<NativeStringControlKey, readonly st
     characterCountSpaces: ['include', 'exclude'],
     alphabeticalDateMode: ['created', 'modified'],
     listPaneTitle: ['header', 'list', 'hidden'],
-    defaultListMode: ['standard', 'compact'],
     propertySortSecondary: ['title', 'filename', 'created', 'modified'],
     manualSortNewNotePlacement: ['top', 'bottom', 'below-selected-note', 'unsorted'],
-    collapseBehavior: ['all', 'folders-only', 'tags-only', 'properties-only']
+    collapseBehavior: ['all', 'folders-only', 'tags-only', 'properties-only'],
+    tagSource: ['frontmatter', 'all']
 };
 
 export const NATIVE_SETTING_DOM_STATE_REFRESH_KEYS: ReadonlySet<NativeSettingControlKey> = new Set([
@@ -264,17 +264,20 @@ export const NATIVE_SETTING_DOM_STATE_REFRESH_KEYS: ReadonlySet<NativeSettingCon
 export function createGroupDefinition(
     heading: string | undefined,
     items: DefinitionItems,
-    options?: { visible?: boolean | (() => boolean) }
+    options?: { visible?: boolean | (() => boolean); cls?: string }
 ): SettingDefinitionGroup {
     const group: SettingDefinitionGroup = {
         type: 'group',
         items
     };
 
-    if (requireApiVersion('1.13.0') && heading) {
+    if (heading) {
         group.heading = heading;
     }
-    if (requireApiVersion('1.13.0') && options?.visible !== undefined) {
+    if (options?.cls) {
+        group.cls = options.cls;
+    }
+    if (options?.visible !== undefined) {
         group.visible = options.visible;
     }
 
@@ -396,13 +399,13 @@ export function createRenderDefinition(options: DefinitionOptions & { render: Re
         render: (setting, group) => options.render(setting, group)
     };
 
-    if (requireApiVersion('1.13.0') && options.aliases) {
+    if (options.aliases) {
         setting.aliases = options.aliases;
     }
-    if (requireApiVersion('1.13.0') && options.searchable !== undefined) {
+    if (options.searchable !== undefined) {
         setting.searchable = options.searchable;
     }
-    if (requireApiVersion('1.13.0') && options.visible !== undefined) {
+    if (options.visible !== undefined) {
         setting.visible = options.visible;
     }
 
@@ -453,13 +456,13 @@ function createControlDefinition<K extends string>(
         control: options.control
     };
 
-    if (requireApiVersion('1.13.0') && options.aliases) {
+    if (options.aliases) {
         setting.aliases = options.aliases;
     }
-    if (requireApiVersion('1.13.0') && options.searchable !== undefined) {
+    if (options.searchable !== undefined) {
         setting.searchable = options.searchable;
     }
-    if (requireApiVersion('1.13.0') && options.visible !== undefined) {
+    if (options.visible !== undefined) {
         setting.visible = options.visible;
     }
 

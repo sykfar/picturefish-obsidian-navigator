@@ -1,6 +1,6 @@
 # Notebook Navigator Startup Process
 
-Updated: July 9, 2026
+Updated: November 19, 2026
 
 ## Table of Contents
 
@@ -174,6 +174,8 @@ show progress.
    - `HomepageController.handleWorkspaceReady()` activates the view on first launch and opens the configured homepage target when it resolves.
    - `FolderNoteSidebarService.handleWorkspaceReady()` synchronizes the folder-note companion leaf when right-sidebar
      folder notes are active.
+   - `PresentationService.start()` registers vault listeners, restores valid cached presentation readings, and queues
+     folders that need a fresh read.
    - On first launch, the Welcome modal is opened after the workspace is ready.
    - Consumes the pending PDF-processing diagnostic and opens an Info modal if the previous session ended mid-thumbnail.
    - Triggers Style Settings parsing, version notice checks, and optional release polling.
@@ -260,6 +262,7 @@ companion leaf.
      - `keyvaluepairs`: file records (`FileData`) excluding preview text and blob payloads
      - `filePreviews`: preview text strings keyed by path (loaded on demand / warmup)
      - `featureImageBlobs`: thumbnail blobs keyed by path (cached in an in-memory LRU)
+     - `presentations`: MarkdownPoint presentation readings keyed by folder path, read once by `PresentationService` at start
 4. StorageContext creates a `ContentProviderRegistry` once and registers:
    - `MarkdownPipelineContentProvider` (`markdownPipeline`)
    - `FeatureImageContentProvider` (`fileThumbnails`)
@@ -309,6 +312,9 @@ tag extraction and markdown pipeline processing:
      match the current frontmatter settings, clear stored `metadata` content via `batchClearAllFileContent('metadata')`
      and persist the new signature so the metadata provider regenerates mirrored metadata.
    - When frontmatter metadata is disabled, clear the stored signature.
+   - Reconcile the tag source record (`ensureTagCacheMatchesTagSource`): when the Tag source value the cached tags were
+     read with differs from the setting, which a synced change can cause while the plugin is not running, clear stored
+     `tags` via `batchClearAllFileContent('tags')` and record the current source.
 5. Rebuild tag and property trees via `rebuildTagTree()` and `rebuildPropertyTree()` (both share one visible-file scan).
 6. Mark storage as ready (`setIsStorageReady(true)` and the internal Notebook Navigator API readiness bridge).
 7. Queue content generation:
@@ -424,7 +430,7 @@ Content is generated asynchronously in the background by the ContentProviderRegi
    - `queueMetadataContentWhenReady()` delays metadata-dependent providers (markdown pipeline, tags, metadata) until Obsidian's metadata cache has entries
 
 3. **Processing**: Each provider processes files independently
-   - TagContentProvider: Extracts tags from Obsidian's metadata cache (`getAllTags(metadata)`)
+   - TagContentProvider: Extracts tags from Obsidian's metadata cache with `getMetadataTags`, which reads frontmatter and note body tags, or only frontmatter tags when Tag source is set to frontmatter only
    - MarkdownPipelineContentProvider: Uses metadata cache for frontmatter/offsets, reads markdown content when needed, runs preview/word count/character count/task/property/feature image processors
    - FeatureImageContentProvider: Generates or marks feature images for supported non-markdown files (PDF and SVG thumbnails and non-markdown drawing files)
    - MetadataContentProvider: Extracts configured frontmatter fields and hidden state from Obsidian's metadata cache

@@ -46,7 +46,6 @@ export const STRINGS_NL = {
         restoreDefault: 'Standaard herstellen', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Verzenden',
         save: 'Opslaan', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Configureren', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Lichte modus', // Label for light theme mode (English: Light mode)
         darkMode: 'Donkere modus', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Geen selectie',
@@ -75,6 +74,14 @@ export const STRINGS_NL = {
             'Sleep om opnieuw te ordenen. De volgorde wordt opgeslagen als numerieke indexwaarden in de eigenschap "{property}".',
         manualSortNonMarkdownHint: 'Niet-Markdown-bestanden worden onderaan getoond en kunnen niet opnieuw worden geordend.',
         unsortedSection: 'Niet gesorteerd',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: "{count} dia's",
+            slideCountOne: '1 dia',
+            theme: 'Thema',
+            slides: "Dia's",
+            size: 'Grootte'
+        },
         propertyGroupNoValue: 'Geen',
         manualSortDone: 'Klaar',
         manualSortMultipleWriteFailure: '{count} bestanden mislukt; eerste: {path}: {message}'
@@ -97,8 +104,9 @@ export const STRINGS_NL = {
         reorderRootFoldersTitle: 'Navigatie herschikken',
         reorderRootFoldersHint: 'Gebruik pijlen of sleep om te herschikken',
         vaultRootLabel: 'Kluis',
-        resetRootToAlpha: 'Terugzetten naar alfabetische volgorde',
-        resetRootToFrequency: 'Terugzetten naar frequentievolgorde',
+        resetAllFolders: 'Alle mappen terugzetten',
+        resetAllTags: 'Alle tags terugzetten',
+        resetAllProperties: 'Alle eigenschappen terugzetten',
         pinShortcuts: 'Snelkoppelingen vastpinnen',
         pinShortcutsAndRecentFiles: 'Snelkoppelingen en recente bestanden vastpinnen',
         unpinShortcuts: 'Snelkoppelingen losmaken',
@@ -160,7 +168,15 @@ export const STRINGS_NL = {
         remove: 'Verwijderen uit snelkoppelingen',
         removeAll: 'Alle snelkoppelingen verwijderen',
         removeAllConfirm: 'Alle snelkoppelingen verwijderen?',
-        folderNotesPinned: '{count} mapnotities vastgepind'
+        folderNotesPinned: '{count} mapnotities vastgepind',
+        addPeriodicNote: 'Periodieke notitie toevoegen',
+        periodicNotes: {
+            day: 'Dagnotitie',
+            week: 'Weeknotitie',
+            month: 'Maandnotitie',
+            quarter: 'Kwartaalnotitie',
+            year: 'Jaarnotitie'
+        }
     },
 
     // Pane header
@@ -259,10 +275,12 @@ export const STRINGS_NL = {
                     items: [
                         '`.key` Notities opnemen met een eigenschapssleutel die begint met `key`.',
                         '`.key=value` Notities opnemen waarvan de eigenschapswaarde `value` bevat.',
+                        '`.key=null` Notities opnemen waarin de eigenschap `key` bestaat zonder waarde. `.key="null"` zoekt naar de tekst `null`.',
                         '`."Reading Status"` Notities opnemen met een eigenschapssleutel die spaties bevat.',
                         '`."Reading Status"="In Progress"` Sleutels en waarden met spaties moeten tussen dubbele aanhalingstekens staan.',
                         '`-.key` Notities uitsluiten met een eigenschapssleutel die begint met `key`.',
                         '`-.key=value` Notities uitsluiten waarvan de eigenschapswaarde `value` bevat.',
+                        '`-.key=null` Notities uitsluiten waarin de eigenschap `key` bestaat zonder waarde.',
                         'Cmd/Ctrl+Klik op een eigenschap om toe te voegen met AND. Cmd/Ctrl+Shift+Klik om toe te voegen met OR.'
                     ]
                 },
@@ -429,6 +447,7 @@ export const STRINGS_NL = {
         },
         copy: {
             title: 'Kopiëren',
+            name: 'naam',
             noteLink: 'notitielink',
             fileLink: 'bestandslink',
             noteLinkAsFootnote: 'notitielink als voetnoot',
@@ -546,8 +565,59 @@ export const STRINGS_NL = {
             moveSourcesToTrash: 'Bronnotities naar prullenbak verplaatsen na samenvoegen',
             mergeButton: 'Samenvoegen'
         },
-        navRainbowSection: {
-            title: (section: string) => `Regenboogkleuren: ${section}`
+        navRainbowThemes: {
+            title: "Regenboogthema's",
+            builtInHeading: "Ingebouwde thema's",
+            customHeading: "Aangepaste thema's",
+            noCustomThemes: 'Dupliceer een ingebouwd thema of maak een nieuw thema.',
+            newTheme: 'Nieuw thema',
+            defaultName: 'Aangepast thema',
+            copyName: (name: string) => `${name} (kopie)`,
+            duplicate: 'Dupliceren',
+            edit: 'Bewerken',
+            deleteTitle: 'Regenboogthema verwijderen',
+            deleteMessage: (name: string) => `"${name}" verwijderen? Secties die het gebruiken worden ingesteld op "Geen".`,
+            builtInNames: {
+                rainbow: 'Regenboog',
+                'color-cycle': 'Kleurencyclus',
+                pastel: 'Pastel',
+                fire: 'Vuur',
+                ice: 'IJs',
+                ocean: 'Oceaan',
+                forest: 'Bos',
+                sunset: 'Zonsondergang',
+                '70s': 'Jaren 70',
+                '80s': 'Jaren 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Nieuw regenboogthema',
+            editTitle: 'Regenboogthema bewerken',
+            name: 'Naam',
+            transitionStyle: {
+                name: 'Overgangsstijl',
+                desc: 'Interpolatie tussen de kleuren.',
+                options: {
+                    hue: 'Tint',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Consistente helderheid over kleurtonen',
+                desc: 'Interpoleert de helderheid tussen de kleuren tijdens kleurtoonovergangen.'
+            },
+            separateDarkColors: {
+                name: 'Aparte kleuren voor lichte en donkere modus',
+                desc: 'Gebruik verschillende kleuren voor de lichte en donkere modus.'
+            },
+            colors: 'Kleuren',
+            addColor: 'Kleur toevoegen',
+            removeColor: 'Kleur verwijderen',
+            reverseColors: 'Kleuren omkeren',
+            colorStop: (index: number) => `Kleur ${index}`,
+            position: 'Positie',
+            preview: 'Voorbeeld',
+            previewItem: (index: number) => `Map ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Pictogrammen zoeken...',
@@ -893,6 +963,7 @@ export const STRINGS_NL = {
             folderNoteConversionSuccess: 'Bestand geconverteerd naar mapnotitie in "{name}"',
             folderMoved: 'Map "{name}" verplaatst',
             deepLinkCopied: 'Obsidian-URL gekopieerd naar klembord',
+            nameCopied: 'Naam gekopieerd naar klembord',
             pathCopied: 'Pad gekopieerd naar klembord',
             relativePathCopied: 'Relatief pad gekopieerd naar klembord',
             linkCopied: 'Link gekopieerd naar klembord',
@@ -936,6 +1007,7 @@ export const STRINGS_NL = {
             cannotMoveIntoSelf: 'Kan een map niet in zichzelf of een submap verplaatsen.',
             itemAlreadyExists: 'Een item met de naam "{name}" bestaat al op deze locatie.',
             failedToMove: 'Verplaatsen mislukt: {error}',
+            failedToCopy: 'Kopiëren van "{name}" mislukt: {error}',
             failedToAddTag: 'Kan tag "{tag}" niet toevoegen',
             failedToSetProperty: 'Kan eigenschap niet bijwerken: {error}',
             failedToClearTags: 'Kan tags niet wissen',
@@ -948,7 +1020,9 @@ export const STRINGS_NL = {
             filesAlreadyHaveProperty: '{count} bestanden hebben deze eigenschap al',
             noTagsToClear: 'Geen tags om te wissen',
             fileImported: '1 bestand geïmporteerd',
-            filesImported: '{count} bestanden geïmporteerd'
+            filesImported: '{count} bestanden geïmporteerd',
+            fileCopied: '1 bestand gekopieerd',
+            filesCopied: '{count} bestanden gekopieerd'
         }
     },
 
@@ -971,6 +1045,9 @@ export const STRINGS_NL = {
         openMonthlyNote: 'Maandelijkse notitie openen',
         openQuarterlyNote: 'Kwartaalnotitie openen',
         openYearlyNote: 'Jaarlijkse notitie openen',
+        openNextPeriodicNote: 'Volgende periodieke notitie openen',
+        openPreviousPeriodicNote: 'Vorige periodieke notitie openen',
+        openParentPeriodicNote: 'Bovenliggende periodieke notitie openen',
         revealFile: 'Bestand tonen',
         search: 'Zoeken',
         searchVaultRoot: 'Hele kluis doorzoeken',
@@ -1071,8 +1148,6 @@ export const STRINGS_NL = {
             exportFailed: 'Kan metadatarapport niet exporteren'
         },
         index: {
-            label: 'Algemeen',
-            description: 'Releasenotities, ondersteuning, kluisprofiel, bestandstypen en eigenschapssleutels.',
             groups: {
                 about: 'Over'
             }
@@ -1090,11 +1165,13 @@ export const STRINGS_NL = {
             },
             appearanceAndBehavior: {
                 label: 'Uiterlijk & gedrag',
-                description: 'Gedrag, toetsenbordnavigatie, muisknoppen, uiterlijk en opmaak.',
+                description: 'Gedrag, toetsenbordnavigatie, muisknoppen, dubbel paneel, uiterlijk en opmaak.',
                 groups: {
                     startup: 'Opstarten',
                     keyboardNavigation: 'Toetsenbordnavigatie',
+                    multiSelection: 'Meervoudige selectie',
                     mouseButtons: 'Muisknoppen',
+                    dualPane: 'Dubbel paneel',
                     desktopAppearance: 'Desktop-uiterlijk',
                     mobileAppearance: 'Mobiel uiterlijk',
                     appearance: 'Uiterlijk',
@@ -1201,7 +1278,8 @@ export const STRINGS_NL = {
                 description: 'Diagnostiek, opschonen van metadata, import/export en herstellen.',
                 groups: {
                     maintenance: 'Onderhoud',
-                    resetSettings: 'Instellingen resetten'
+                    resetSettings: 'Instellingen resetten',
+                    thirdPartyLicenses: 'Licenties van derden'
                 }
             }
         },
@@ -1346,7 +1424,7 @@ export const STRINGS_NL = {
             },
             defaultGrouping: {
                 name: 'Standaard groepering',
-                desc: 'Zonder groepering blijft de gesorteerde lijst plat. **Koppen** annoteren de gesorteerde lijst zonder de volgorde te veranderen: Aangepast toont koppen gedefinieerd in frontmatter en Datum voegt datumkoppen toe. **Groepen** herordenen de lijst: map- en eigenschapsgroepen worden zelfstandig geordend en notities binnen elke groep volgen de sorteervolgorde.',
+                desc: 'Zonder groepering blijft de gesorteerde lijst plat. **Koppen** annoteren de gesorteerde lijst zonder de volgorde te veranderen: Aangepast toont koppen gedefinieerd in frontmatter en Datum voegt datumkoppen toe. **Groepen** herordenen de lijst: map-, bestandstype- en eigenschapsgroepen worden zelfstandig geordend en notities binnen elke groep volgen de sorteervolgorde.',
                 families: {
                     headers: 'Koppen',
                     groups: 'Groepen'
@@ -1355,7 +1433,8 @@ export const STRINGS_NL = {
                     none: 'Niet groeperen',
                     custom: 'Aangepast',
                     date: 'Datum',
-                    folder: 'Map'
+                    folder: 'Map',
+                    'file-type': 'Bestandstype'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1555,6 +1634,10 @@ export const STRINGS_NL = {
                 name: 'Nieuwe notities in nieuw tabblad openen',
                 desc: 'Wanneer ingeschakeld opent de opdracht Nieuwe notitie maken notities in een nieuw tabblad. Wanneer uitgeschakeld vervangen notities het huidige tabblad.'
             },
+            inlineRename: {
+                name: 'Inline hernoemen',
+                desc: 'Wanneer uitgeschakeld opent het hernoemen van bestanden, mappen, tags of eigenschapssleutels een dialoog.'
+            },
             autoRevealActiveNote: {
                 name: 'Actieve notitie automatisch tonen',
                 desc: 'Notities automatisch tonen wanneer geopend vanuit Snel wisselen, links of zoeken.'
@@ -1579,10 +1662,6 @@ export const STRINGS_NL = {
             autoSelectFirstNote: {
                 name: 'Eerste notitie automatisch selecteren',
                 desc: 'Automatisch de eerste notitie openen bij het wisselen van mappen, tags of eigenschappen.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Automatisch scrollen voor snelkoppelingen uitschakelen',
-                desc: 'Het navigatiepaneel niet scrollen bij klikken op items in snelkoppelingen.'
             },
             expandOnSelection: {
                 name: 'Uitvouwen bij selectie',
@@ -1670,8 +1749,6 @@ export const STRINGS_NL = {
             calendarLocale: {
                 name: 'Taal',
                 desc: 'Bepaalt datumopmaak van de kalender, weeknummering en eerste dag van de week.',
-                weekPathMismatchWarning:
-                    'De zichtbare kalender en de paden voor wekelijkse notities gebruiken verschillende weekbegindagen of weeknummering.',
                 options: {
                     systemDefault: 'Standaard'
                 }
@@ -1785,7 +1862,9 @@ export const STRINGS_NL = {
                 momentLinkText: 'Moment-datumnotatie',
                 momentDescSuffix:
                     '. Zet submapnamen tussen haakjes, bijv. [Work]/YYYY. Klik op het sjabloonpictogram om een sjabloon in te stellen. Stel de sjabloonmaplocatie in bij Bestandsbewerkingen & sjablonen > Sjablonen.',
-                example: 'Huidige syntaxis: {path}'
+                example: 'Huidige syntaxis: {path}',
+                weekYearWarning:
+                    '"gggg" en "GGGG" zijn weekjaren, dus datums rond nieuwjaar kunnen het verkeerde jaar krijgen. Gebruik "YYYY".'
             },
             templateEngine: {
                 name: 'Sjabloonengine',
@@ -1829,11 +1908,18 @@ export const STRINGS_NL = {
             },
             calendarWeeklyNotePattern: {
                 name: 'Wekelijkse notities',
-                parsingError: 'Het patroon moet kunnen formatteren en terug-parsen naar een volledige week (weekjaar, weeknummer).',
-                weekPathMismatchWarning:
-                    'De paden voor wekelijkse notities gebruiken de taal voor periodieke notities. Gebruik overeenkomende talen, of gebruik "GGGG" met "WW" voor maandag-gebaseerde weken.',
+                parsingError:
+                    'Het patroon moet kunnen formatteren en terug-parsen naar een volledige week (jaar en weeknummer, of "YYYY", maand en dag).',
+                dailyNotePathError:
+                    'Het patroon maakt dezelfde paden als het patroon voor dagelijkse notities. Gebruik een ander patroon voor wekelijkse notities.',
+                isoWeeksWarning:
+                    'Wekelijkse notities gebruiken ISO-weken ("W" of "G"), dus de kalender begint weken op maandag en toont ISO-weeknummers. Gebruik "gggg" met "ww" voor weken die de taal volgen.',
+                calendarYearWarning:
+                    'Wekelijkse notities nemen het jaar uit "YYYY", dus een week 1 die in december begint krijgt het vorige jaar. Gebruik "GGGG" met "WW", of "gggg" met "ww".',
                 mixedWeekTokensWarning:
-                    'Dit patroon combineert maandag-gebaseerde weektokens ("W" of "G") met taal-gebaseerde weektokens ("w" of "g"). Gebruik consistent één set: "GGGG" met "WW" voor maandag-gebaseerde weken, of "gggg" met "ww" als wekelijkse notities de geselecteerde taal moeten volgen.'
+                    'Wekelijkse notities mengen ISO-weektokens ("W" of "G") met taal-weektokens ("w" of "g"). Gebruik "GGGG" met "WW" voor ISO-weken, of "gggg" met "ww" voor weken die de taal volgen.',
+                weekPathMismatchWarning:
+                    'De taal van de kalender en de taal voor periodieke notities beginnen of nummeren weken verschillend, dus de paden van wekelijkse notities komen niet overeen met de weken in de kalender. Stel beide in op dezelfde taal, of gebruik "GGGG" met "WW" voor ISO-weken.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Maandelijkse notities',
@@ -1905,7 +1991,10 @@ export const STRINGS_NL = {
                     downloadButtonText: 'Downloaden',
                     copyNotice: 'Instellingen gekopieerd naar klembord.',
                     downloadNotice: 'Instellingen geëxporteerd.',
-                    downloadError: 'Downloaden van instellingen mislukt: {message}'
+                    downloadError: 'Downloaden van instellingen mislukt: {message}',
+                    saveButtonText: 'Opslaan in kluis',
+                    saveNotice: 'Instellingen opgeslagen in {path}.',
+                    saveError: 'Opslaan van instellingen mislukt: {message}'
                 }
             },
             resetAllSettings: {
@@ -1926,6 +2015,10 @@ export const STRINGS_NL = {
                     cmdCtrl: 'Cmd/Ctrl klik',
                     optionAlt: 'Option/Alt klik'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Bestanden openen bij meervoudige selectie',
+                desc: 'Wanneer uitgeschakeld opent het selecteren van meerdere bestanden ze niet.'
             },
             enterToOpenFiles: {
                 name: 'Druk op Enter om bestanden te openen',
@@ -2048,7 +2141,7 @@ export const STRINGS_NL = {
             },
             showFileTags: {
                 name: 'Bestandstags tonen',
-                desc: 'Klikbare tags weergeven in bestandsitems.'
+                desc: 'Tags weergeven in bestandsitems.'
             },
             showFullTagPaths: {
                 name: 'Volledige tagpaden tonen',
@@ -2065,6 +2158,10 @@ export const STRINGS_NL = {
             showFileTagsInCompactMode: {
                 name: 'Bestandstags tonen in compacte modus',
                 desc: 'Tags weergeven wanneer datum, voorbeeld en afbeelding verborgen zijn.'
+            },
+            selectTagsOnClick: {
+                name: 'Tags selecteren bij klikken',
+                desc: 'Klikken op een tagpil selecteert de tag in het navigatiepaneel.'
             },
             showFileProperties: {
                 name: 'Bestandseigenschappen tonen',
@@ -2142,13 +2239,17 @@ export const STRINGS_NL = {
                 name: 'Eigenschappen op afzonderlijke regels tonen',
                 desc: 'Toon elke eigenschap op een eigen regel.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Eigenschapspillen koppelen aan notities',
-                desc: 'Klik op een eigenschapspil om de gekoppelde notitie te openen.'
+            selectPropertiesOnClick: {
+                name: 'Eigenschappen selecteren bij klikken',
+                desc: 'Klikken op een eigenschapspil selecteert de eigenschap in het navigatiepaneel.'
             },
-            linkPropertyPillsToUrls: {
-                name: "Eigenschapspillen koppelen aan URL's",
-                desc: 'Klik op een eigenschapspil om de gekoppelde URL te openen.'
+            openLinkedNotesOnClick: {
+                name: 'Gekoppelde notities openen bij klikken',
+                desc: 'Klikken op een eigenschapspil met een notitielink opent de gekoppelde notitie.'
+            },
+            openUrlsOnClick: {
+                name: "URL's openen bij klikken",
+                desc: 'Klikken op een eigenschapspil met een URL opent de URL.'
             },
             dateFormat: {
                 name: 'Datumformaat',
@@ -2323,78 +2424,45 @@ export const STRINGS_NL = {
                     backgroundColor: 'Achtergrondkleur'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Eerste kleur',
-                desc: 'Eerste kleur in het regenboogverloop.'
+            navRainbowIntensity: {
+                name: 'Kleurintensiteit (kluisprofiel)',
+                desc: 'Bij achtergrondkleur stelt dit de dekking van de regenboogkleuren in. Bij tekstkleur bepaalt dit hoeveel regenboogkleur met de tekstkleur wordt gemengd.'
             },
-            navRainbowLastColor: {
-                name: 'Laatste kleur',
-                desc: 'Laatste kleur in het regenboogverloop.'
+            navRainbowShortcuts: {
+                name: 'Snelkoppelingen',
+                desc: 'Kleurt snelkoppelingen met het geselecteerde regenboogthema.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Overgangsstijl',
-                desc: 'Interpolatie tussen de eerste en laatste kleur.',
-                options: {
-                    hue: 'Tint',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Recente items',
+                desc: 'Kleurt recente items met het geselecteerde regenboogthema.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Toepassen op snelkoppelingen',
-                desc: 'Regenboogkleuren toepassen op snelkoppelingen.'
+            navRainbowFolders: {
+                name: 'Mappen',
+                desc: 'Kleurt mappen met het geselecteerde regenboogthema.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Toepassen op recente items',
-                desc: 'Regenboogkleuren toepassen op recente items.'
+            navRainbowFolderScope: 'Mappenbereik',
+            navRainbowTags: {
+                name: 'Tags',
+                desc: 'Kleurt tags met het geselecteerde regenboogthema.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Toepassen op mappen',
-                desc: 'Regenboogkleuren toepassen op mappen.'
+            navRainbowTagScope: 'Tagbereik',
+            navRainbowProperties: {
+                name: 'Eigenschappen',
+                desc: 'Kleurt eigenschappen met het geselecteerde regenboogthema.'
             },
-            navRainbowFolderScope: {
-                name: 'Mappenbereik',
-                desc: 'Selecteer welke mapniveaus kleurtoewijzingen starten.',
-                options: {
-                    root: 'Hoofdniveau',
-                    child: 'Subniveau',
-                    all: 'Elk niveau'
-                }
+            navRainbowPropertyScope: 'Eigenschappenbereik',
+            navRainbowScopeOptions: {
+                root: 'Hoofdniveau',
+                child: 'Subniveau',
+                all: 'Elk niveau'
             },
-            navRainbowApplyToTags: {
-                name: 'Toepassen op tags',
-                desc: 'Regenboogkleuren toepassen op tags.'
-            },
-            navRainbowTagScope: {
-                name: 'Tagbereik',
-                desc: 'Selecteer welke tagniveaus kleurtoewijzingen starten.',
-                options: {
-                    root: 'Hoofdniveau',
-                    child: 'Subniveau',
-                    all: 'Elk niveau'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Toepassen op eigenschappen',
-                desc: 'Regenboogkleuren toepassen op eigenschappen.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Consistente helderheid over kleurtonen', // (English: Consistent brightness across hues)
-                desc: 'Interpoleert de helderheid tussen de begin- en eindkleuren tijdens kleurtoonovergangen.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Aparte kleuren voor lichte en donkere modus', // (English: Separate light and dark mode colors)
-                desc: 'Gebruik verschillende regenboogkleuren voor de lichte en donkere modus.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Geen',
+            navRainbowThemes: {
+                name: "Regenboogthema's",
+                desc: "Aangepaste regenboogthema's maken, bewerken en verwijderen.",
+                buttonText: "Thema's beheren"
             },
             navRainbowCopyLightToDark: 'Kleur van lichte modus naar donkere modus kopiëren', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Eigenschappenbereik',
-                desc: 'Selecteer welke eigenschapsniveaus kleurtoewijzingen starten.',
-                options: {
-                    root: 'Hoofdniveau',
-                    child: 'Subniveau',
-                    all: 'Elk niveau'
-                }
-            },
             collapseItems: {
                 name: 'Items inklappen',
                 desc: 'Kies wat de knop Alles in-/uitklappen beïnvloedt.',
@@ -2446,6 +2514,14 @@ export const STRINGS_NL = {
             showTags: {
                 name: 'Tags tonen',
                 desc: 'Tagsectie in de navigator weergeven.'
+            },
+            tagSource: {
+                name: 'Tagbron',
+                desc: 'Met alleen frontmatter worden tags in de notitietekst verborgen en blijven ze ongewijzigd bij het hernoemen, weghalen of verwijderen van tags.',
+                options: {
+                    all: 'Frontmatter en notitietekst',
+                    frontmatter: 'Alleen frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Tagpictogrammen tonen',
@@ -2532,7 +2608,7 @@ export const STRINGS_NL = {
             },
             folderNoteType: {
                 name: 'Standaard mapnotitietype',
-                desc: 'Mapnotitietype aangemaakt vanuit het contextmenu.',
+                desc: 'Mapnotitietype dat vanuit het contextmenu wordt aangemaakt en de voorkeur krijgt wanneer een map mapnotities van meerdere typen heeft.',
                 options: {
                     ask: 'Vragen bij aanmaken',
                     markdown: 'Markdown',
@@ -2659,6 +2735,11 @@ export const STRINGS_NL = {
                 desc: 'Kommagescheiden lijst van frontmatter-velden. Eerste niet-lege waarde wordt gebruikt. Valt terug op bestandsnaam.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Notitienaamopmaak',
+                desc: 'Naam die wordt getoond voor notities met een frontmatter-naam. {{name}} is de frontmatter-naam, {{filename}} de bestandsnaam en {{date}} of {{date:FORMAT}} de datum van een dagelijkse notitie. Bevat de opmaak {{date}}, dan tonen notities die geen dagelijkse notitie zijn alleen de frontmatter-naam.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Aangemaakt tijdstempelveld',
                 desc: 'Frontmatter-veldnaam voor de aanmaaktijdstempel. Laat leeg om alleen bestandssysteemdatum te gebruiken.',
@@ -2681,11 +2762,6 @@ export const STRINGS_NL = {
                 desc: 'Als je Notebook Navigator graag gebruikt, overweeg dan om de voortdurende ontwikkeling te ondersteunen.',
                 buttonText: '❤️ Sponsor',
                 coffeeButton: '☕️ Koop me een koffie'
-            },
-            otherPlugins: {
-                name: 'Bekijk mijn andere plugins',
-                betterPaste: 'Ruimt geplakte tekst, links en afbeeldingen op',
-                pixelPerfectImage: 'Exact afbeeldingen schalen en meer'
             },
             checkForNewVersionOnStart: {
                 name: 'Controleren op nieuwe versie bij opstarten',

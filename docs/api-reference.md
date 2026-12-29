@@ -28,7 +28,7 @@ The Picturefish Obsidian Navigator plugin exposes a public API for other plugins
 ### Accessing the API
 
 The Picturefish Obsidian Navigator API is available at runtime through the Obsidian app object. The plugin manifest id is
-`picturefish-obsidian-navigator`; the current manifest requires Obsidian `1.11.0` or newer and sets `isDesktopOnly` to `false`.
+`picturefish-obsidian-navigator`; the current manifest requires Obsidian `1.13.0` or newer and sets `isDesktopOnly` to `false`.
 
 Here's a practical example using Templater:
 

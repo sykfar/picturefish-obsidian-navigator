@@ -155,6 +155,8 @@ export interface NotebookNavigatorHandle {
     navigateToFile: (file: TFile, options?: RevealFileOptions) => boolean;
     // Reveals a file while preserving the current navigation context when possible
     revealFileInNearestFolder: (file: TFile, options?: RevealFileOptions) => void;
+    // Selects a note or periodic shortcut's note without revealing it and shows the shortcut with `shortcutKey` as selected
+    selectNoteShortcut: (note: TFile, shortcutKey: string) => void;
     focusVisiblePane: () => void;
     focusNavigationPane: () => void;
     deleteSelectedFiles: () => void;
@@ -172,10 +174,11 @@ export interface NotebookNavigatorHandle {
     navigateToFolderWithModal: () => void;
     navigateToTagWithModal: () => void;
     navigateToPropertyWithModal: () => void;
-    addTagToSelectedFiles: () => Promise<void>;
-    setPropertyOnSelectedFiles: () => Promise<void>;
-    removeTagFromSelectedFiles: () => Promise<void>;
-    removeAllTagsFromSelectedFiles: () => Promise<void>;
+    // The tag and property actions act on targetFiles when given, otherwise on the navigator selection
+    addTagToSelectedFiles: (targetFiles?: TFile[]) => Promise<void>;
+    setPropertyOnSelectedFiles: (targetFiles?: TFile[]) => Promise<void>;
+    removeTagFromSelectedFiles: (targetFiles?: TFile[]) => Promise<void>;
+    removeAllTagsFromSelectedFiles: (targetFiles?: TFile[]) => Promise<void>;
     toggleSearch: () => void;
     searchWithDescendants: () => void;
     triggerCollapse: () => void;
@@ -246,6 +249,7 @@ export const NotebookNavigatorComponent = React.memo(
             settings.enableFolderNotes,
             settings.folderNoteNamePattern,
             settings.folderNoteOpenLocation,
+            settings.folderNoteType,
             settings.showNearestFolderNoteInSidebar
         ]);
         const {
@@ -402,7 +406,7 @@ export const NotebookNavigatorComponent = React.memo(
             containerRef.current = node;
             if (Platform.isAndroidApp && node) {
                 const viewContainer = node.closest('.notebook-navigator');
-                if (viewContainer instanceof HTMLElement) {
+                if (viewContainer?.instanceOf(HTMLElement)) {
                     // Language and storage loading can delay this mount. Copy compensation before layout effects
                     // measure the real navigator, because the mobile root overrides inherited font-size variables.
                     propagateAndroidFontCompensationToMobileRoot(viewContainer);
@@ -524,9 +528,6 @@ export const NotebookNavigatorComponent = React.memo(
                 window.clearTimeout(timer);
             };
         }, [settings.paneTransitionDuration, uiState.currentSinglePaneView, uiState.singlePane]);
-
-        // Enable drag and drop only on desktop
-        useDragAndDrop(containerRef);
 
         // Switches to navigation pane when dragging starts in single pane mode
         const handleDragActivateNavigation = useCallback(() => {
@@ -831,14 +832,6 @@ export const NotebookNavigatorComponent = React.memo(
             };
         }, [containerRef, isMobile, uiDispatch]);
 
-        // Handles file reveal from shortcuts, using nearest folder navigation
-        const handleShortcutNoteReveal = useCallback(
-            (file: TFile) => {
-                revealFileInNearestFolder(file, { source: 'shortcut' });
-            },
-            [revealFileInNearestFolder]
-        );
-
         const ensureSelectedNavigationItemVisible = useCallback(() => {
             const selectedPath = getSelectedPath(selectionState);
             if (!selectedPath) {
@@ -954,6 +947,9 @@ export const NotebookNavigatorComponent = React.memo(
                 // Forward to the auto reveal implementation
                 revealFileInNearestFolder: (file: TFile, options?: RevealFileOptions) => {
                     revealFileInNearestFolder(file, options);
+                },
+                selectNoteShortcut: (note: TFile, shortcutKey: string) => {
+                    navigationPaneRef.current?.selectNoteShortcut(note, shortcutKey);
                 },
                 focusVisiblePane: () => {
                     if (uiState.singlePane) {
@@ -1214,14 +1210,13 @@ export const NotebookNavigatorComponent = React.memo(
                     );
                     modal.open();
                 },
-                addTagToSelectedFiles: async () => {
+                addTagToSelectedFiles: async (targetFiles?: TFile[]) => {
                     if (!tagOperations) {
                         showNotice(strings.fileSystem.notifications.tagOperationsNotAvailable, { variant: 'warning' });
                         return;
                     }
 
-                    // Get selected files
-                    const selectedFiles = getSelectedFiles();
+                    const selectedFiles = targetFiles ?? getSelectedFiles();
                     if (selectedFiles.length === 0) {
                         showNotice(strings.fileSystem.notifications.noFilesSelected, { variant: 'warning' });
                         return;
@@ -1235,8 +1230,8 @@ export const NotebookNavigatorComponent = React.memo(
                         files: selectedFiles
                     });
                 },
-                setPropertyOnSelectedFiles: async () => {
-                    const selectedFiles = getSelectedFiles();
+                setPropertyOnSelectedFiles: async (targetFiles?: TFile[]) => {
+                    const selectedFiles = targetFiles ?? getSelectedFiles();
                     if (selectedFiles.length === 0) {
                         showNotice(strings.fileSystem.notifications.noFilesSelected, { variant: 'warning' });
                         return;
@@ -1270,14 +1265,13 @@ export const NotebookNavigatorComponent = React.memo(
                     );
                     modal.open();
                 },
-                removeTagFromSelectedFiles: async () => {
+                removeTagFromSelectedFiles: async (targetFiles?: TFile[]) => {
                     if (!tagOperations) {
                         showNotice(strings.fileSystem.notifications.tagOperationsNotAvailable, { variant: 'warning' });
                         return;
                     }
 
-                    // Get selected files
-                    const selectedFiles = getSelectedFiles();
+                    const selectedFiles = targetFiles ?? getSelectedFiles();
                     if (selectedFiles.length === 0) {
                         showNotice(strings.fileSystem.notifications.noFilesSelected, { variant: 'warning' });
                         return;
@@ -1289,14 +1283,13 @@ export const NotebookNavigatorComponent = React.memo(
                         files: selectedFiles
                     });
                 },
-                removeAllTagsFromSelectedFiles: async () => {
+                removeAllTagsFromSelectedFiles: async (targetFiles?: TFile[]) => {
                     if (!tagOperations) {
                         showNotice(strings.fileSystem.notifications.tagOperationsNotAvailable, { variant: 'warning' });
                         return;
                     }
 
-                    // Get selected files
-                    const selectedFiles = getSelectedFiles();
+                    const selectedFiles = targetFiles ?? getSelectedFiles();
                     if (selectedFiles.length === 0) {
                         showNotice(strings.fileSystem.notifications.noFilesSelected, { variant: 'warning' });
                         return;
@@ -1500,6 +1493,10 @@ export const NotebookNavigatorComponent = React.memo(
             settings.calendarPlacement === 'left-sidebar' &&
             settings.calendarLeftPlacement === 'below';
         const { folderNavigationSource, folderDecorationModel, navRainbowState } = useFolderDecorationState();
+
+        // Enable drag and drop only on desktop
+        useDragAndDrop(containerRef, folderDecorationModel.isExcludedPath);
+
         const navigationSourceState = useNavigationPaneSourceState({
             app,
             settings,
@@ -1582,8 +1579,6 @@ export const NotebookNavigatorComponent = React.memo(
                         onNavigateToFolder={navigateToFolder}
                         onRevealTag={revealTag}
                         onRevealProperty={revealProperty}
-                        onRevealFile={revealFileInNearestFolder}
-                        onRevealShortcutFile={handleShortcutNoteReveal}
                         onModifySearchWithTag={handleModifySearchWithTag}
                         onModifySearchWithProperty={handleModifySearchWithProperty}
                         onModifySearchWithDateFilter={handleModifySearchWithDateFilter}
@@ -1592,6 +1587,7 @@ export const NotebookNavigatorComponent = React.memo(
                         ref={listPaneRef}
                         rootContainerRef={containerRef}
                         folderDecorationModel={folderDecorationModel}
+                        getFolderSortName={folderNavigationSource.getFolderSortName}
                         fileItemPillDecorationModel={fileItemPillDecorationModel}
                         fileItemPillOrderModel={fileItemPillOrderModel}
                         onSearchTokensChange={handleSearchTokensChange}

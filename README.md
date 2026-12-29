@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> This repository is the independent fork **Picturefish Obsidian Navigator**, current version **0.7.1**.
+> This repository is the independent fork **Picturefish Obsidian Navigator**, current version **0.8.0**.
 > It is based on [Notebook Navigator](https://github.com/johansan/notebook-navigator) by Johan Sanneblad and remains
 > licensed under GPL-3.0-or-later. It is not listed in the Obsidian community plugins.
 > Do not enable it alongside Notebook Navigator; inherited UI styles can still overlap. See
@@ -14,9 +14,9 @@
 - **Web resources:** local HTML files and explicitly allowed web addresses in the navigator.
 - **Vault design:** a shared palette and readable tables as an optional CSS snippet. See [vault design](vault-design/README.md).
 
-The functional base corresponds to Notebook Navigator 3.4.3, integrated selectively. See [upstream integration](docs/upstream-3.4.3-integration.md). The interface is bundled in English and German.
+The functional base corresponds to Notebook Navigator 3.6.2, without its MarkdownPoint banner. See [upstream integration](docs/upstream-3.6.2-integration.md). The interface is bundled in English and German.
 
-**Status:** 0.7.1 has been checked in Obsidian on macOS. Verification on a physical iPad is still pending. The latest packaged [GitHub release](https://github.com/sykfar/picturefish-obsidian-navigator/releases) is 0.2.3; newer versions are built from source.
+**Status:** 0.8.0 requires Obsidian 1.13 and has been checked in Obsidian on macOS. Verification on a physical iPad is still pending. The latest packaged [GitHub release](https://github.com/sykfar/picturefish-obsidian-navigator/releases) is 0.2.3; newer versions are built from source.
 
 The rest of this page is the Notebook Navigator documentation, adjusted where the fork differs. Command names, tutorials, badges and support links refer to the original project. Please report problems with this fork [in this repository](https://github.com/sykfar/picturefish-obsidian-navigator/issues), not to the original author.
 
@@ -33,7 +33,7 @@ Coming from another app? Read the switching guides for [Evernote](https://notebo
 
 <br/>
 
-![Obsidian Downloads](https://img.shields.io/badge/dynamic/json?logo=obsidian&color=%23483699&label=Downloads&query=%24%5B%22notebook-navigator%22%5D.downloads&url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json) ![Obsidian Compatibility](https://img.shields.io/badge/Obsidian-v1.11.0+-483699?logo=obsidian&style=flat-square) [![Discord](https://img.shields.io/discord/1405458145974943846?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/6eeSUvzEJr)
+![Obsidian Downloads](https://img.shields.io/badge/dynamic/json?logo=obsidian&color=%23483699&label=Downloads&query=%24%5B%22notebook-navigator%22%5D.downloads&url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json) ![Obsidian Compatibility](https://img.shields.io/badge/Obsidian-v1.13.0+-483699?logo=obsidian&style=flat-square) [![Discord](https://img.shields.io/discord/1405458145974943846?color=7289da&label=Discord&logo=discord&logoColor=white)](https://discord.gg/6eeSUvzEJr)
 
 [![Quality checks](https://github.com/johansan/notebook-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/johansan/notebook-navigator/actions/workflows/ci.yml) [![Security scan](https://github.com/johansan/notebook-navigator/actions/workflows/codeql.yml/badge.svg)](https://github.com/johansan/notebook-navigator/actions/workflows/codeql.yml) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/johansan/notebook-navigator/badge)](https://securityscorecards.dev/viewer/?uri=github.com/johansan/notebook-navigator) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/12715/baseline)](https://www.bestpractices.dev/en/projects/12715/baseline-1)
 
@@ -43,7 +43,7 @@ Coming from another app? Read the switching guides for [Evernote](https://notebo
 
 ## 1 Installation
 
-Searching for "Notebook Navigator" in the community plugins installs the original plugin, not this fork. To install version 0.7.1 of the fork, build it with Node.js 24:
+Searching for "Notebook Navigator" in the community plugins installs the original plugin, not this fork. To install version 0.8.0 of the fork, build it with Node.js 24:
 
 ```bash
 git clone https://github.com/sykfar/picturefish-obsidian-navigator.git
@@ -128,7 +128,7 @@ Notebook Navigator runs locally, but some features make documented HTTP requests
 | →                                   | In navigation pane: expand or switch to list pane<br>In list pane: switch to editor                                                                                                       |
 | Tab                                 | In navigation pane: switch to list pane<br>In list pane: switch to editor<br>In search field: switch to list pane                                                                         |
 | Shift+Tab                           | In list pane: switch to navigation pane<br>In search field: switch to navigation pane                                                                                                     |
-| Enter (macOS)<br>F2 (Windows/Linux) | Rename item inline in navigation pane or list pane                                                                                                                                        |
+| Enter (macOS)<br>F2 (Windows/Linux) | Rename selected item inline in navigation pane or list pane, or in a dialog when **Inline rename** is disabled                                                                            |
 | Enter                               | In navigation pane: open folder note on Windows/Linux by default (when enabled)<br>In list pane: open selected file on all systems (when enabled)<br>In search field: switch to list pane |
 | Escape                              | In search field: close search and focus list pane                                                                                                                                         |
 | PageUp/PageDown                     | Scroll up/down in navigation pane and list pane                                                                                                                                           |
@@ -199,10 +199,12 @@ Filters files by display name, alias, tags, properties, dates, folders, extensio
 
 - `.key` - Include notes with a property key that starts with `key`
 - `.key=value` - Include notes where the property value contains `value`
+- `.key=null` - Include notes where the property `key` exists with no value (`.key="null"` searches for the text `null`)
 - `."Reading Status"` - Property key with whitespace (double-quoted)
 - `."Reading Status"="In Progress"` - Keys and values with whitespace must be double-quoted
 - `-.key` - Exclude notes with a property key that starts with `key`
 - `-.key=value` - Exclude notes where the property value contains `value`
+- `-.key=null` - Exclude notes where the property `key` exists with no value
 - Cmd/Ctrl+Click a property to add with AND. Cmd/Ctrl+Shift+Click to add with OR
 
 **Filters**
@@ -245,7 +247,7 @@ The default date field follows the current sort order. When sorting by name, the
 
 Full-text search across the vault, filtered to the current folder, subfolders, or selected tags. Requires the [Omnisearch](https://github.com/scambier/obsidian-omnisearch) plugin. If Omnisearch is not installed, search falls back to filter search.
 
-Note previews show Omnisearch result excerpts instead of the default preview text.
+Note previews show Omnisearch result excerpts instead of the default preview text. Selecting a note in the results opens it at the first match in the note text and highlights the match.
 
 **Known limitations**
 
@@ -355,6 +357,9 @@ Set custom hotkeys for these commands in Obsidian's Hotkeys settings:
 - `Notebook Navigator: Open monthly note` Opens the current monthly note. Creates the note if it doesn't exist
 - `Notebook Navigator: Open quarterly note` Opens the current quarterly note. Creates the note if it doesn't exist
 - `Notebook Navigator: Open yearly note` Opens the current yearly note. Creates the note if it doesn't exist
+- `Notebook Navigator: Open next periodic note` From a daily, weekly, monthly, quarterly or yearly note, opens the note for the next period. Creates the note if it doesn't exist
+- `Notebook Navigator: Open previous periodic note` Same as `Open next periodic note`, for the period before the active note
+- `Notebook Navigator: Open parent periodic note` Opens the weekly note of the active daily note, the monthly note of a weekly note, the quarterly note of a monthly note and the yearly note of a quarterly note. Skips periods that have no note pattern. A week that spans two months opens the monthly note of its first day. Creates the note if it doesn't exist
 
 **File operations**
 
@@ -420,6 +425,9 @@ Set custom hotkeys for these commands in Obsidian's Hotkeys settings:
 | `notebook-navigator:open-monthly-note`              | Notebook Navigator: Open monthly note                      |
 | `notebook-navigator:open-quarterly-note`            | Notebook Navigator: Open quarterly note                    |
 | `notebook-navigator:open-yearly-note`               | Notebook Navigator: Open yearly note                       |
+| `notebook-navigator:open-next-periodic-note`        | Notebook Navigator: Open next periodic note                |
+| `notebook-navigator:open-previous-periodic-note`    | Notebook Navigator: Open previous periodic note            |
+| `notebook-navigator:open-parent-periodic-note`      | Notebook Navigator: Open parent periodic note              |
 | `notebook-navigator:toggle-descendants`             | Notebook Navigator: Toggle descendants                     |
 | `notebook-navigator:toggle-hidden`                  | Notebook Navigator: Toggle hidden folders, tags, and notes |
 | `notebook-navigator:toggle-tag-sort`                | Notebook Navigator: Toggle tag sort order                  |
@@ -465,11 +473,12 @@ Set custom hotkeys for these commands in Obsidian's Hotkeys settings:
 ### 10.2 Navigation
 
 - **Vault profiles** - Multiple filtered views with per-profile hidden folders/tags/notes, file visibility, banner, and shortcuts
-- **Shortcuts** - Notes, folders, tags, properties, and saved searches with pinning and reordering
+- **Shortcuts** - Notes, folders, tags, properties, saved searches, and the current daily, weekly, monthly, quarterly, or yearly note, with pinning and reordering
 - **Recent notes/files** - Recent items section stored per vault profile, optionally pinned with shortcuts
 - **Calendar** - Daily notes calendar with day selection, feature image previews, and vertical split support
 - **Folder tree** - Expand/collapse navigation with manual root folder ordering
 - **Tag tree** - Hierarchical tags with configurable root tag ordering
+- **Frontmatter-only tags** - Use only the tags in the frontmatter and ignore tags in the note body with **Tags > Tag source**
 - **Property browser** - Browse file properties organized by key and value with file counts, custom colors, icons, and drag and drop
 - **Auto-reveal active file** - Folder expansion and scroll-to-selection
 - **Keyboard and commands** - Configurable hotkeys, selection history back/forward commands, next/previous file commands, open shortcut 1–9 commands
@@ -491,6 +500,8 @@ Set custom hotkeys for these commands in Obsidian's Hotkeys settings:
 - **Note previews** - 1–5 preview lines with optional HTML stripping
 - **Thumbnails** - Featured images plus auto-generated thumbnails for PDF, SVG, and drawing files stored in the metadata cache
 - **External images** - Optional downloads for external images and YouTube thumbnails
+- **Folder grouping** - Group notes by parent folder when viewing a folder, tag, or property
+- **File type grouping** - Group files by extension. Notes come first, then canvases and bases, and the other file types follow in alphabetical order
 - **Date grouping** - Group notes by Today, Yesterday, Previous 7 days, Previous 30 days, months, and years when sorted by date
 - **Property grouping** - Group notes by a frontmatter property value, matching group by in Obsidian Bases: notes sharing the same value collect under one header, notes without the property go into a trailing None group, and groups sort by value with natural ordering
 - **Frontmatter support** - Read note names and timestamps from frontmatter fields
@@ -505,7 +516,7 @@ Set custom hotkeys for these commands in Obsidian's Hotkeys settings:
 
 - **Search** - Filter by file name, aliases, tags, properties, dates, folders, extensions, and tasks with AND/OR/exclusions
 - **Omnisearch integration** - Full-text search via [Omnisearch](https://github.com/scambier/obsidian-omnisearch)
-- **Drag and drop** - File moves, tagging, shortcut assignment, tag tree reparenting, spring-loaded folders
+- **Drag and drop** - File moves, file copies (hold Option on macOS or Ctrl on Windows and Linux), tagging, shortcut assignment, tag tree reparenting, spring-loaded folders
 - **Context menus** - Create notes/folders/canvases/bases/drawings and run file/tag actions
 - **Drawings** - Create Excalidraw and Tldraw drawings from navigation and list pane menus
 - **Templates** - New note from template commands with the Templater plugin
@@ -520,7 +531,7 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 
 ### 11.1 Release update checks (Optional)
 
-- **Setting:** "Check for new version on start". Off by default after version 0.7.1; an existing choice is kept
+- **Setting:** "Check for new version on start". Off by default since version 0.8.0; an existing choice is kept
 - **Request:** `https://api.github.com/repos/sykfar/picturefish-obsidian-navigator/releases/latest`
 - **Frequency:** At most once per 24 hours, on startup
 - **Data:** Sends standard HTTP metadata; does not include vault content
@@ -533,7 +544,7 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 
 ### 11.3 External images, videos, and YouTube thumbnails
 
-- **Feature images (Optional):** Controlled by the "Download external images" setting, which is off by default after version 0.7.1; an existing choice is kept. When enabled, downloads remote images and YouTube thumbnails for feature images and stores them locally in IndexedDB.
+- **Feature images (Optional):** Controlled by the "Download external images" setting, which is off by default since version 0.8.0; an existing choice is kept. When enabled, downloads remote images and YouTube thumbnails for feature images and stores them locally in IndexedDB.
 - **Welcome modal (First launch):** Loads a YouTube thumbnail from `https://img.youtube.com/vi/<id>/...`.
 - **What's new modal (On update / when opened):** Loads release banner images from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.jpg` for release notes that include a banner.
 - **What's new modal (On update / when opened):** Loads release videos from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.mp4` for release notes that include a video.
@@ -548,7 +559,13 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 - **Paths and identifiers:** Startup initialization, PDF diagnostics, and error cases can include the Obsidian app/vault identifier, vault-relative PDF paths, or error stack details. Review and redact the file before sharing it publicly.
 - **Upload:** Notebook Navigator does not upload debug files. They are shared only if you upload, attach, or sync them outside the plugin.
 
-### 11.5 Privacy and data handling
+### 11.5 Property links (Optional)
+
+- **Setting:** "Open URLs on click"
+- **Behavior:** Clicking a property pill with a URL opens the URL from the note's frontmatter in your browser, or in the app that handles it, such as a mail app for `mailto:` links.
+- **Data:** Notebook Navigator makes no request itself. The browser or app that opens the URL makes the request.
+
+### 11.6 Privacy and data handling
 
 - Notebook Navigator does not send note content, file names, tags, or debug files to a Notebook Navigator server.
 - Requests to GitHub, YouTube, and any external image host are made directly from your device and include standard HTTP metadata (IP address, user-agent, and similar).

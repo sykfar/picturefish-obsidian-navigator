@@ -46,7 +46,6 @@ export const STRINGS_IT = {
         restoreDefault: 'Ripristina predefinito', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Invia', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Salva', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Configura', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Modalità chiara', // Label for light theme mode (English: Light mode)
         darkMode: 'Modalità scura', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Nessuna selezione', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -74,6 +73,14 @@ export const STRINGS_IT = {
         manualSortHint: 'Trascina per riordinare. L\'ordine è salvato come valori indice numerici nella proprietà "{property}".',
         manualSortNonMarkdownHint: 'I file non Markdown sono mostrati in fondo e non possono essere riordinati.',
         unsortedSection: 'Non ordinato',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} diapositive',
+            slideCountOne: '1 diapositiva',
+            theme: 'Tema',
+            slides: 'Diapositive',
+            size: 'Dimensioni'
+        },
         propertyGroupNoValue: 'Nessuno',
         manualSortDone: 'Fatto',
         manualSortMultipleWriteFailure: '{count} file non riusciti; primo: {path}: {message}'
@@ -96,8 +103,9 @@ export const STRINGS_IT = {
         reorderRootFoldersTitle: 'Riordina navigazione',
         reorderRootFoldersHint: 'Usa frecce o trascina per riordinare',
         vaultRootLabel: 'Vault',
-        resetRootToAlpha: 'Ripristina ordine alfabetico',
-        resetRootToFrequency: 'Ripristina ordine per frequenza',
+        resetAllFolders: 'Ripristina tutte le cartelle',
+        resetAllTags: 'Ripristina tutte le etichette',
+        resetAllProperties: 'Ripristina tutte le proprietà',
         pinShortcuts: 'Fissa scorciatoie',
         pinShortcutsAndRecentFiles: 'Fissa scorciatoie e file recenti',
         unpinShortcuts: 'Rimuovi fissatura scorciatoie',
@@ -157,7 +165,15 @@ export const STRINGS_IT = {
         remove: 'Rimuovi dalle scorciatoie',
         removeAll: 'Rimuovi tutte le scorciatoie',
         removeAllConfirm: 'Rimuovere tutte le scorciatoie?',
-        folderNotesPinned: 'Fissate {count} note cartella'
+        folderNotesPinned: 'Fissate {count} note cartella',
+        addPeriodicNote: 'Aggiungi nota periodica',
+        periodicNotes: {
+            day: 'Nota giornaliera',
+            week: 'Nota settimanale',
+            month: 'Nota mensile',
+            quarter: 'Nota trimestrale',
+            year: 'Nota annuale'
+        }
     },
 
     // Pane header
@@ -254,10 +270,12 @@ export const STRINGS_IT = {
                     items: [
                         '`.key` Includi le note con una chiave di proprietà che inizia con `key`.',
                         '`.key=value` Includi note in cui il valore della proprietà contiene `value`.',
+                        '`.key=null` Includi note in cui la proprietà `key` esiste ma non ha un valore. `.key="null"` cerca il testo `null`.',
                         '`."Reading Status"` Includi note con una chiave di proprietà che contiene spazi.',
                         '`."Reading Status"="In Progress"` Chiavi e valori con spazi devono essere racchiusi tra virgolette doppie.',
                         '`-.key` Escludi le note con una chiave di proprietà che inizia con `key`.',
                         '`-.key=value` Escludi note in cui il valore della proprietà contiene `value`.',
+                        '`-.key=null` Escludi note in cui la proprietà `key` esiste ma non ha un valore.',
                         'Cmd/Ctrl+Clic su una proprietà per aggiungere con AND. Cmd/Ctrl+Shift+Clic per aggiungere con OR.'
                     ]
                 },
@@ -424,6 +442,7 @@ export const STRINGS_IT = {
         },
         copy: {
             title: 'Copia',
+            name: 'nome',
             noteLink: 'link alla nota',
             fileLink: 'link al file',
             noteLinkAsFootnote: 'link alla nota come nota a piè di pagina',
@@ -541,8 +560,59 @@ export const STRINGS_IT = {
             moveSourcesToTrash: 'Sposta le note di origine nel cestino dopo averle unite',
             mergeButton: 'Unisci'
         },
-        navRainbowSection: {
-            title: (section: string) => `Colori arcobaleno: ${section}`
+        navRainbowThemes: {
+            title: 'Temi arcobaleno',
+            builtInHeading: 'Temi integrati',
+            customHeading: 'Temi personalizzati',
+            noCustomThemes: 'Duplica un tema integrato o crea un nuovo tema.',
+            newTheme: 'Nuovo tema',
+            defaultName: 'Tema personalizzato',
+            copyName: (name: string) => `${name} (copia)`,
+            duplicate: 'Duplica',
+            edit: 'Modifica',
+            deleteTitle: 'Elimina tema arcobaleno',
+            deleteMessage: (name: string) => `Eliminare "${name}"? Le sezioni che lo usano passano a "Nessuno".`,
+            builtInNames: {
+                rainbow: 'Arcobaleno',
+                'color-cycle': 'Ciclo di colori',
+                pastel: 'Pastello',
+                fire: 'Fuoco',
+                ice: 'Ghiaccio',
+                ocean: 'Oceano',
+                forest: 'Foresta',
+                sunset: 'Tramonto',
+                '70s': 'Anni 70',
+                '80s': 'Anni 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Nuovo tema arcobaleno',
+            editTitle: 'Modifica tema arcobaleno',
+            name: 'Nome',
+            transitionStyle: {
+                name: 'Stile di transizione',
+                desc: 'Interpolazione utilizzata tra i colori.',
+                options: {
+                    hue: 'Tonalità',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Luminosità uniforme tra le tonalità',
+                desc: 'Interpola la luminosità tra i colori durante le transizioni di tonalità.'
+            },
+            separateDarkColors: {
+                name: 'Colori separati per modalità chiara e scura',
+                desc: 'Usa colori diversi per la modalità chiara e la modalità scura.'
+            },
+            colors: 'Colori',
+            addColor: 'Aggiungi colore',
+            removeColor: 'Rimuovi colore',
+            reverseColors: 'Inverti colori',
+            colorStop: (index: number) => `Colore ${index}`,
+            position: 'Posizione',
+            preview: 'Anteprima',
+            previewItem: (index: number) => `Cartella ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Cerca icone...',
@@ -886,6 +956,7 @@ export const STRINGS_IT = {
             folderNoteConversionSuccess: 'File convertito in nota cartella in "{name}"',
             folderMoved: 'Spostata cartella "{name}"',
             deepLinkCopied: 'URL Obsidian copiato negli appunti',
+            nameCopied: 'Nome copiato negli appunti',
             pathCopied: 'Percorso copiato negli appunti',
             relativePathCopied: 'Percorso relativo copiato negli appunti',
             linkCopied: 'Link copiato negli appunti',
@@ -929,6 +1000,7 @@ export const STRINGS_IT = {
             cannotMoveIntoSelf: 'Impossibile spostare una cartella in sé stessa o in una sottocartella.',
             itemAlreadyExists: 'Un elemento chiamato "{name}" esiste già in questa posizione.',
             failedToMove: 'Impossibile spostare: {error}',
+            failedToCopy: 'Impossibile copiare "{name}": {error}',
             failedToAddTag: 'Impossibile aggiungere l\'etichetta "{tag}"',
             failedToSetProperty: 'Impossibile aggiornare la proprietà: {error}',
             failedToClearTags: 'Impossibile rimuovere le etichette',
@@ -941,7 +1013,9 @@ export const STRINGS_IT = {
             filesAlreadyHaveProperty: '{count} file hanno già questa proprietà',
             noTagsToClear: 'Nessuna etichetta da rimuovere',
             fileImported: 'Importato 1 file',
-            filesImported: 'Importati {count} file'
+            filesImported: 'Importati {count} file',
+            fileCopied: 'Copiato 1 file',
+            filesCopied: 'Copiati {count} file'
         }
     },
 
@@ -964,6 +1038,9 @@ export const STRINGS_IT = {
         openMonthlyNote: 'Apri nota mensile',
         openQuarterlyNote: 'Apri nota trimestrale',
         openYearlyNote: 'Apri nota annuale',
+        openNextPeriodicNote: 'Apri nota periodica successiva',
+        openPreviousPeriodicNote: 'Apri nota periodica precedente',
+        openParentPeriodicNote: 'Apri nota periodica superiore',
         revealFile: 'Mostra file', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Cerca', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Cerca in tutto il vault', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1064,8 +1141,6 @@ export const STRINGS_IT = {
             exportFailed: 'Impossibile esportare report metadati'
         },
         index: {
-            label: 'Generale',
-            description: 'Note di rilascio, supporto, profilo vault, tipi di file e chiavi delle proprietà.',
             groups: {
                 about: 'Informazioni'
             }
@@ -1083,11 +1158,13 @@ export const STRINGS_IT = {
             },
             appearanceAndBehavior: {
                 label: 'Aspetto e comportamento',
-                description: 'Comportamento, navigazione da tastiera, pulsanti del mouse, aspetto e formattazione.',
+                description: 'Comportamento, navigazione da tastiera, pulsanti del mouse, doppio pannello, aspetto e formattazione.',
                 groups: {
                     startup: 'Avvio',
                     keyboardNavigation: 'Navigazione da tastiera',
+                    multiSelection: 'Selezione multipla',
                     mouseButtons: 'Pulsanti del mouse',
+                    dualPane: 'Doppio pannello',
                     desktopAppearance: 'Aspetto desktop',
                     mobileAppearance: 'Aspetto mobile',
                     appearance: 'Aspetto',
@@ -1194,7 +1271,8 @@ export const STRINGS_IT = {
                 description: 'Diagnostica, pulizia metadati, importazione/esportazione e ripristino.',
                 groups: {
                     maintenance: 'Manutenzione',
-                    resetSettings: 'Reimposta impostazioni'
+                    resetSettings: 'Reimposta impostazioni',
+                    thirdPartyLicenses: 'Licenze di terze parti'
                 }
             }
         },
@@ -1339,7 +1417,7 @@ export const STRINGS_IT = {
             },
             defaultGrouping: {
                 name: 'Raggruppamento predefinito',
-                desc: "Senza raggruppamento, l'elenco ordinato rimane piatto. Le **intestazioni** annotano l'elenco ordinato senza cambiarne l'ordine: Personalizzato mostra le intestazioni definite nel frontmatter e Data inserisce intestazioni di data. I **gruppi** riordinano l'elenco: i gruppi di cartelle e proprietà sono ordinati autonomamente e le note in ogni gruppo seguono l'ordinamento.",
+                desc: "Senza raggruppamento, l'elenco ordinato rimane piatto. Le **intestazioni** annotano l'elenco ordinato senza cambiarne l'ordine: Personalizzato mostra le intestazioni definite nel frontmatter e Data inserisce intestazioni di data. I **gruppi** riordinano l'elenco: i gruppi di cartelle, tipi file e proprietà sono ordinati autonomamente e le note in ogni gruppo seguono l'ordinamento.",
                 families: {
                     headers: 'Intestazioni',
                     groups: 'Gruppi'
@@ -1348,7 +1426,8 @@ export const STRINGS_IT = {
                     none: 'Non raggruppare',
                     custom: 'Personalizzato',
                     date: 'Data',
-                    folder: 'Cartella'
+                    folder: 'Cartella',
+                    'file-type': 'Tipo file'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1548,6 +1627,10 @@ export const STRINGS_IT = {
                 name: 'Apri nuove note in una nuova scheda',
                 desc: 'Quando attivo, il comando Crea nuova nota apre le note in una nuova scheda. Quando disattivo, le note sostituiscono la scheda corrente.'
             },
+            inlineRename: {
+                name: 'Rinomina in linea',
+                desc: 'Quando disattivo, rinominare file, cartelle, etichette o chiavi proprietà apre una finestra di dialogo.'
+            },
             autoRevealActiveNote: {
                 name: 'Auto-mostra nota attiva',
                 desc: 'Mostra automaticamente le note quando aperte da Selettore rapido, link o ricerca.'
@@ -1572,10 +1655,6 @@ export const STRINGS_IT = {
             autoSelectFirstNote: {
                 name: 'Auto-seleziona prima nota',
                 desc: 'Apri automaticamente la prima nota quando cambi cartella, etichetta o proprietà.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Disabilita auto-scroll per scorciatoie',
-                desc: 'Non scorrere il pannello navigazione quando clicchi elementi nelle scorciatoie.'
             },
             expandOnSelection: {
                 name: 'Espandi alla selezione',
@@ -1663,8 +1742,6 @@ export const STRINGS_IT = {
             calendarLocale: {
                 name: 'Lingua',
                 desc: 'Controlla la formattazione delle date del calendario, la numerazione delle settimane e il primo giorno della settimana.',
-                weekPathMismatchWarning:
-                    'Il calendario visibile e i percorsi delle note settimanali utilizzano inizi settimana o numerazioni delle settimane diversi.',
                 options: {
                     systemDefault: 'Predefinito'
                 }
@@ -1778,7 +1855,9 @@ export const STRINGS_IT = {
                 momentLinkText: 'formato data Moment',
                 momentDescSuffix:
                     ". Racchiudi i nomi delle sottocartelle tra parentesi quadre, es. [Work]/YYYY. Clicca sull'icona del modello per impostare un modello. Imposta la posizione della cartella modelli in Operazioni sui file e modelli > Modelli.",
-                example: 'Sintassi attuale: {path}'
+                example: 'Sintassi attuale: {path}',
+                weekYearWarning:
+                    '"gggg" e "GGGG" sono anni di settimana, quindi le date vicine al Capodanno possono ricevere l’anno sbagliato. Usa "YYYY".'
             },
             templateEngine: {
                 name: 'Motore dei modelli',
@@ -1823,11 +1902,17 @@ export const STRINGS_IT = {
             calendarWeeklyNotePattern: {
                 name: 'Note settimanali',
                 parsingError:
-                    'Il modello deve poter essere formattato e rianalizzato come una settimana completa (anno settimana, numero settimana).',
-                weekPathMismatchWarning:
-                    'I percorsi delle note settimanali utilizzano la lingua delle note periodiche. Usa lingue corrispondenti, o usa "GGGG" con "WW" per settimane basate sul lunedì.',
+                    'Il modello deve poter essere formattato e rianalizzato come una settimana completa (anno e numero settimana, oppure "YYYY", mese e giorno).',
+                dailyNotePathError:
+                    'Il modello crea gli stessi percorsi del modello delle note giornaliere. Usa un modello diverso per le note settimanali.',
+                isoWeeksWarning:
+                    'Le note settimanali usano le settimane ISO ("W" o "G"), quindi il calendario inizia le settimane di lunedì e mostra i numeri di settimana ISO. Usa "gggg" con "ww" per settimane che seguono la lingua.',
+                calendarYearWarning:
+                    'Le note settimanali prendono l’anno da "YYYY", quindi una settimana 1 che inizia a dicembre riceve l’anno precedente. Usa "GGGG" con "WW", o "gggg" con "ww".',
                 mixedWeekTokensWarning:
-                    'Questo modello mescola token di settimana basati sul lunedì ("W" o "G") con token di settimana basati sulla lingua ("w" o "g"). Usa un solo insieme in modo coerente: "GGGG" con "WW" per settimane basate sul lunedì, o "gggg" con "ww" se le note settimanali devono seguire la lingua selezionata.'
+                    'Le note settimanali mescolano token di settimana ISO ("W" o "G") con token di settimana della lingua ("w" o "g"). Usa "GGGG" con "WW" per settimane ISO, o "gggg" con "ww" per settimane che seguono la lingua.',
+                weekPathMismatchWarning:
+                    'La lingua del calendario e la lingua delle note periodiche iniziano o numerano le settimane in modo diverso, quindi i percorsi delle note settimanali non corrispondono alle settimane del calendario. Imposta la stessa lingua per entrambe, o usa "GGGG" con "WW" per settimane ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Note mensili',
@@ -1900,7 +1985,10 @@ export const STRINGS_IT = {
                     downloadButtonText: 'Scarica',
                     copyNotice: 'Impostazioni copiate negli appunti.',
                     downloadNotice: 'Impostazioni esportate.',
-                    downloadError: 'Impossibile scaricare le impostazioni: {message}'
+                    downloadError: 'Impossibile scaricare le impostazioni: {message}',
+                    saveButtonText: 'Salva nel vault',
+                    saveNotice: 'Impostazioni salvate in {path}.',
+                    saveError: 'Impossibile salvare le impostazioni: {message}'
                 }
             },
             resetAllSettings: {
@@ -1921,6 +2009,10 @@ export const STRINGS_IT = {
                     cmdCtrl: 'Clic con Cmd/Ctrl',
                     optionAlt: 'Clic con Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Apri i file durante la selezione multipla',
+                desc: 'Quando disattivo, selezionare più file non li apre.'
             },
             enterToOpenFiles: {
                 name: 'Premi Invio per aprire i file',
@@ -2043,7 +2135,7 @@ export const STRINGS_IT = {
             },
             showFileTags: {
                 name: 'Mostra etichette file',
-                desc: 'Visualizza etichette cliccabili negli elementi file.'
+                desc: 'Visualizza etichette negli elementi file.'
             },
             showFullTagPaths: {
                 name: 'Mostra percorsi completi delle etichette',
@@ -2060,6 +2152,10 @@ export const STRINGS_IT = {
             showFileTagsInCompactMode: {
                 name: 'Mostra etichette file in modalità compatta',
                 desc: 'Visualizza le etichette quando data, anteprima e immagine sono nascoste.'
+            },
+            selectTagsOnClick: {
+                name: 'Seleziona le etichette al clic',
+                desc: "Fare clic su un badge etichetta seleziona l'etichetta nel pannello navigazione."
             },
             showFileProperties: {
                 name: 'Mostra proprietà file',
@@ -2138,13 +2234,17 @@ export const STRINGS_IT = {
                 name: 'Mostra proprietà su righe separate',
                 desc: 'Mostra ogni proprietà sulla propria riga.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Collega i badge proprietà alle note',
-                desc: 'Fai clic su un badge proprietà per aprire la nota collegata.'
+            selectPropertiesOnClick: {
+                name: 'Seleziona le proprietà al clic',
+                desc: 'Fare clic su un badge proprietà seleziona la proprietà nel pannello navigazione.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Collega i badge proprietà agli URL',
-                desc: "Fai clic su un badge proprietà per aprire l'URL collegato."
+            openLinkedNotesOnClick: {
+                name: 'Apri le note collegate al clic',
+                desc: 'Fare clic su un badge proprietà con un link a una nota apre la nota collegata.'
+            },
+            openUrlsOnClick: {
+                name: 'Apri gli URL al clic',
+                desc: "Fare clic su un badge proprietà con un URL apre l'URL."
             },
             dateFormat: {
                 name: 'Formato data',
@@ -2319,78 +2419,45 @@ export const STRINGS_IT = {
                     backgroundColor: 'Colore di sfondo'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Primo colore',
-                desc: 'Primo colore nel gradiente arcobaleno.'
+            navRainbowIntensity: {
+                name: 'Intensità del colore (profilo vault)',
+                desc: 'Con il colore di sfondo, imposta l’opacità dei colori arcobaleno. Con il colore del testo, imposta quanto colore arcobaleno viene mescolato al colore del testo.'
             },
-            navRainbowLastColor: {
-                name: 'Ultimo colore',
-                desc: 'Ultimo colore nel gradiente arcobaleno.'
+            navRainbowShortcuts: {
+                name: 'Scorciatoie',
+                desc: 'Colora le scorciatoie con il tema arcobaleno selezionato.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Stile di transizione',
-                desc: "Interpolazione utilizzata tra il primo e l'ultimo colore.",
-                options: {
-                    hue: 'Tonalità',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Elementi recenti',
+                desc: 'Colora gli elementi recenti con il tema arcobaleno selezionato.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Applica alle scorciatoie',
-                desc: 'Applica colori arcobaleno alle scorciatoie.'
+            navRainbowFolders: {
+                name: 'Cartelle',
+                desc: 'Colora le cartelle con il tema arcobaleno selezionato.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Applica agli elementi recenti',
-                desc: 'Applica colori arcobaleno agli elementi recenti.'
+            navRainbowFolderScope: 'Ambito cartelle',
+            navRainbowTags: {
+                name: 'Etichette',
+                desc: 'Colora le etichette con il tema arcobaleno selezionato.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Applica alle cartelle',
-                desc: 'Applica colori arcobaleno alle cartelle.'
+            navRainbowTagScope: 'Ambito etichette',
+            navRainbowProperties: {
+                name: 'Proprietà',
+                desc: 'Colora le proprietà con il tema arcobaleno selezionato.'
             },
-            navRainbowFolderScope: {
-                name: 'Ambito cartelle',
-                desc: 'Seleziona quali livelli di cartella avviano le assegnazioni di colore.',
-                options: {
-                    root: 'Livello radice',
-                    child: 'Livello figlio',
-                    all: 'Ogni livello'
-                }
+            navRainbowPropertyScope: 'Ambito proprietà',
+            navRainbowScopeOptions: {
+                root: 'Livello radice',
+                child: 'Livello figlio',
+                all: 'Ogni livello'
             },
-            navRainbowApplyToTags: {
-                name: 'Applica alle etichette',
-                desc: 'Applica colori arcobaleno alle etichette.'
-            },
-            navRainbowTagScope: {
-                name: 'Ambito etichette',
-                desc: 'Seleziona quali livelli di etichette avviano le assegnazioni di colore.',
-                options: {
-                    root: 'Livello radice',
-                    child: 'Livello figlio',
-                    all: 'Ogni livello'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Applica alle proprietà',
-                desc: 'Applica colori arcobaleno alle proprietà.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Luminosità uniforme tra le tonalità', // (English: Consistent brightness across hues)
-                desc: 'Interpola la luminosità tra i colori iniziale e finale durante le transizioni di tonalità.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Colori separati per modalità chiara e scura', // (English: Separate light and dark mode colors)
-                desc: 'Usa colori arcobaleno diversi per la modalità chiara e la modalità scura.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Nessuno',
+            navRainbowThemes: {
+                name: 'Temi arcobaleno',
+                desc: 'Crea, modifica ed elimina temi arcobaleno personalizzati.',
+                buttonText: 'Gestisci temi'
             },
             navRainbowCopyLightToDark: 'Copia il colore della modalità chiara nella modalità scura', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Ambito proprietà',
-                desc: 'Seleziona quali livelli di proprietà avviano le assegnazioni di colore.',
-                options: {
-                    root: 'Livello radice',
-                    child: 'Livello figlio',
-                    all: 'Ogni livello'
-                }
-            },
             collapseItems: {
                 name: 'Comprimi elementi',
                 desc: 'Scegli cosa influenza il pulsante espandi/comprimi tutto.',
@@ -2442,6 +2509,14 @@ export const STRINGS_IT = {
             showTags: {
                 name: 'Mostra etichette',
                 desc: 'Visualizza sezione etichette nel navigatore.'
+            },
+            tagSource: {
+                name: 'Origine delle etichette',
+                desc: 'Con solo frontmatter, le etichette nel corpo della nota vengono nascoste e restano invariate quando si rinominano, rimuovono o eliminano etichette.',
+                options: {
+                    all: 'Frontmatter e corpo della nota',
+                    frontmatter: 'Solo frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Mostra icone etichette',
@@ -2528,7 +2603,7 @@ export const STRINGS_IT = {
             },
             folderNoteType: {
                 name: 'Tipo nota cartella predefinito',
-                desc: 'Tipo nota cartella creata dal menu contestuale.',
+                desc: 'Tipo nota cartella creata dal menu contestuale e preferita quando una cartella ha note cartella di più tipi.',
                 options: {
                     ask: 'Chiedi quando crei',
                     markdown: 'Markdown',
@@ -2655,6 +2730,11 @@ export const STRINGS_IT = {
                 desc: 'Elenco di campi frontmatter separati da virgola. Viene usato il primo valore non vuoto. Usa il nome file come alternativa.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Formato del nome della nota',
+                desc: 'Nome mostrato per le note che hanno un nome nel frontmatter. {{name}} è il nome del frontmatter, {{filename}} il nome del file e {{date}} o {{date:FORMAT}} la data di una nota giornaliera. Se il formato contiene {{date}}, le note che non sono note giornaliere mostrano solo il nome del frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Campo timestamp creazione',
                 desc: 'Nome campo frontmatter per timestamp creazione. Lascia vuoto per usare solo data file system.',
@@ -2677,11 +2757,6 @@ export const STRINGS_IT = {
                 desc: 'Se ami usare Notebook Navigator, considera di supportare il suo sviluppo continuo.',
                 buttonText: '❤️ Sponsorizza',
                 coffeeButton: '☕️ Offrimi un caffè'
-            },
-            otherPlugins: {
-                name: 'Scopri i miei altri plugin',
-                betterPaste: 'Ripulisce testo, link e immagini incollati',
-                pixelPerfectImage: 'Ridimensionamento esatto delle immagini e altro'
             },
             checkForNewVersionOnStart: {
                 name: "Controlla nuova versione all'avvio",

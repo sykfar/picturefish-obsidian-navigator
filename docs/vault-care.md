@@ -1,6 +1,6 @@
 # Native Vault-Pflege
 
-Stand: Version 0.7.1.
+Stand: Version 0.8.0.
 
 CF-PFNAV-0007 und CF-PFNAV-0008 liefern die zwei freigegebenen Ansichten in einer gemeinsamen Markdown-Notiz aus. `Dashboard/Lose Enden.md` enthält `pf_order` und den Codeblock `pf-order`. `04 Ressourcen/Software-Entwicklung/Notiztypen und Prüfprofile.md` enthält den führenden, versionierten Vertrag `pf_types`. Der Navigator erfindet keinen Ersatzvertrag, wenn das Register fehlt oder fehlerhaft ist.
 
