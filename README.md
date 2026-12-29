@@ -1,12 +1,24 @@
 > [!IMPORTANT]
-> This repository is the independent development fork **Picturefish Obsidian Navigator**.
+> This repository is the independent fork **Picturefish Obsidian Navigator**, current version **0.7.1**.
 > It is based on [Notebook Navigator](https://github.com/johansan/notebook-navigator) by Johan Sanneblad and remains
-> licensed under GPL-3.0-or-later. M1 runtime namespacing is under review and this branch is not a production release.
+> licensed under GPL-3.0-or-later. It is not listed in the Obsidian community plugins.
 > Do not enable it alongside Notebook Navigator; inherited UI styles can still overlap. See
-> [M1 runtime namespacing](docs/m1-runtime-namespacing.md), [M1 validation](docs/m1-validation.md),
-> [PRODUCT.md](PRODUCT.md), and [UPSTREAM.md](UPSTREAM.md).
+> [PRODUCT.md](PRODUCT.md) and [UPSTREAM.md](UPSTREAM.md).
 
-The local 0.6.0 build adds the configurable Vault dashboard entry, shared task/book sources and perspective navigation. See [dashboard integration](docs/dashboard-consolidation.md). Product approval and delivery records live in the linked Vault project; the GitHub review branch remains a draft.
+**What this fork adds**
+
+- **Vault homepage:** a configurable start note with tasks, projects and recent notes. See [vault homepage](docs/vault-home.md).
+- **Dashboards:** one entry point with shared sources for tasks, books and upkeep. See [dashboard integration](docs/dashboard-consolidation.md).
+- **Vault care:** finds loose ends and changes note types one at a time, always with a preview and confirmation. See [vault care](docs/vault-care.md).
+- **Templates per folder:** new notes start from the matching vault template, with a preview of the target path.
+- **Web resources:** local HTML files and explicitly allowed web addresses in the navigator.
+- **Vault design:** a shared palette and readable tables as an optional CSS snippet. See [vault design](vault-design/README.md).
+
+The functional base corresponds to Notebook Navigator 3.4.3, integrated selectively. See [upstream integration](docs/upstream-3.4.3-integration.md). The interface is bundled in English and German.
+
+**Status:** 0.7.1 has been checked in Obsidian on macOS. Verification on a physical iPad is still pending. The latest packaged [GitHub release](https://github.com/sykfar/picturefish-obsidian-navigator/releases) is 0.2.3; newer versions are built from source.
+
+The rest of this page is the Notebook Navigator documentation, adjusted where the fork differs. Command names, tutorials, badges and support links refer to the original project. Please report problems with this fork [in this repository](https://github.com/sykfar/picturefish-obsidian-navigator/issues), not to the original author.
 
 Read in your language: [English](https://notebooknavigator.com/docs.html) • [العربية](https://notebooknavigator.com/ar/docs.html) • [Deutsch](https://notebooknavigator.com/de/docs.html) • [Español](https://notebooknavigator.com/es/docs.html) • [فارسی](https://notebooknavigator.com/fa/docs.html) • [Français](https://notebooknavigator.com/fr/docs.html) • [Bahasa Indonesia](https://notebooknavigator.com/id/docs.html) • [Italiano](https://notebooknavigator.com/it/docs.html) • [Nederlands](https://notebooknavigator.com/nl/docs.html) • [Polski](https://notebooknavigator.com/pl/docs.html) • [Português](https://notebooknavigator.com/pt/docs.html) • [Português (Brasil)](https://notebooknavigator.com/pt-br/docs.html) • [Русский](https://notebooknavigator.com/ru/docs.html) • [ไทย](https://notebooknavigator.com/th/docs.html) • [Türkçe](https://notebooknavigator.com/tr/docs.html) • [Українська](https://notebooknavigator.com/uk/docs.html) • [Tiếng Việt](https://notebooknavigator.com/vi/docs.html) • [日本語](https://notebooknavigator.com/ja/docs.html) • [한국어](https://notebooknavigator.com/ko/docs.html) • [中文简体](https://notebooknavigator.com/zh-cn/docs.html) • [中文繁體](https://notebooknavigator.com/zh-tw/docs.html)
 
@@ -31,10 +43,19 @@ Coming from another app? Read the switching guides for [Evernote](https://notebo
 
 ## 1 Installation
 
-1. **Install Obsidian** - Download and install from [obsidian.md](https://obsidian.md/)
-2. **Enable community plugins** - Go to Settings → Community plugins → Turn on community plugins
-3. **Install Notebook Navigator** - Click "Browse" → Search for "Notebook Navigator" → Install
-4. **Install Style Settings (optional)** - For customizing colors and appearance, install [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin by searching for "Style Settings" in Community plugins
+Searching for "Notebook Navigator" in the community plugins installs the original plugin, not this fork. To install version 0.7.1 of the fork, build it with Node.js 24:
+
+```bash
+git clone https://github.com/sykfar/picturefish-obsidian-navigator.git
+cd picturefish-obsidian-navigator
+npm ci
+npm run build
+```
+
+1. **Copy the plugin** - Copy `main.js`, `manifest.json` and `styles.css` to `<vault>/.obsidian/plugins/picturefish-obsidian-navigator/`
+2. **Disable Notebook Navigator** - Turn off the original plugin if it is installed
+3. **Enable the fork** - Go to Settings → Community plugins and turn on Picturefish Obsidian Navigator
+4. **Install Style Settings (optional)** - For customizing colors and appearance, install the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin
 
 <br/>
 
@@ -500,23 +521,23 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 ### 11.1 Release update checks (Optional)
 
 - **Setting:** "Check for new version on start"
-- **Request:** `https://api.github.com/repos/johansan/notebook-navigator/releases/latest`
+- **Request:** `https://api.github.com/repos/sykfar/picturefish-obsidian-navigator/releases/latest`
 - **Frequency:** At most once per 24 hours, on startup
 - **Data:** Sends standard HTTP metadata; does not include vault content
 
 ### 11.2 Icon pack downloads (Optional)
 
 - **Setting:** Enable an icon pack in the Icon Packs tab
-- **Requests:** `https://raw.githubusercontent.com/johansan/notebook-navigator/main/icon-assets/...` (manifest, font, metadata)
+- **Requests:** `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/icon-assets/...` (manifest, font, metadata)
 - **Storage:** Stored locally in IndexedDB
 
 ### 11.3 External images, videos, and YouTube thumbnails
 
 - **Feature images (Optional):** Controlled by the "Download external images" setting. Downloads remote images and YouTube thumbnails for feature images and stores them locally in IndexedDB.
 - **Welcome modal (First launch):** Loads a YouTube thumbnail from `https://img.youtube.com/vi/<id>/...`.
-- **What's new modal (On update / when opened):** Loads release banner images from `https://raw.githubusercontent.com/johansan/notebook-navigator/main/images/version-banners/<id>.jpg` for release notes that include a banner.
-- **What's new modal (On update / when opened):** Loads release videos from `https://raw.githubusercontent.com/johansan/notebook-navigator/main/images/version-banners/<id>.mp4` for release notes that include a video.
-- **What's new modal (When opening a release video):** Opens release videos from `https://cdn.jsdelivr.net/gh/johansan/notebook-navigator@main/images/version-banners/<id>.mp4` so browsers can play the video directly.
+- **What's new modal (On update / when opened):** Loads release banner images from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.jpg` for release notes that include a banner.
+- **What's new modal (On update / when opened):** Loads release videos from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.mp4` for release notes that include a video.
+- **What's new modal (When opening a release video):** Opens release videos from `https://cdn.jsdelivr.net/gh/sykfar/picturefish-obsidian-navigator@main/images/version-banners/<id>.mp4` so browsers can play the video directly.
 - **What's new modal (On update / when opened):** Loads YouTube thumbnails from `https://img.youtube.com/vi/<id>/...` for release notes that include a YouTube link.
 
 ### 11.4 Startup debug files (Optional)
@@ -557,7 +578,3 @@ Read the [FAQ](FAQ.md) for answers to common questions.
 ## 14 License
 
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](https://github.com/johansan/notebook-navigator/blob/main/LICENSE) file for details.
-
-## Vault-Pflege
-
-[Pflegeübersicht und Notizwerkstatt](docs/vault-care.md) verwenden eine gemeinsame Vault-Notiz und ein versioniertes Typregister. Änderungen an einzelnen Typfeldern brauchen Vorschau und Bestätigung.
