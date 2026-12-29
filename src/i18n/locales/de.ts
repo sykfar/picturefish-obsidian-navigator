@@ -46,7 +46,6 @@ export const STRINGS_DE = {
         restoreDefault: 'Standard wiederherstellen', // Button text for restoring values to defaults (English: Restore default)
         submit: 'OK', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Speichern', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Konfigurieren', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Heller Modus', // Label for light theme mode (English: Light mode)
         darkMode: 'Dunkler Modus', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Keine Auswahl', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -74,6 +73,14 @@ export const STRINGS_DE = {
         manualSortHint: 'Zum Neuordnen ziehen. Die Reihenfolge wird als numerische Indexwerte in der Eigenschaft „{property}“ gespeichert.',
         manualSortNonMarkdownHint: 'Nicht-Markdown-Dateien werden unten angezeigt und können nicht neu geordnet werden.',
         unsortedSection: 'Unsortiert',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} Folien',
+            slideCountOne: '1 Folie',
+            theme: 'Thema',
+            slides: 'Folien',
+            size: 'Größe'
+        },
         propertyGroupNoValue: 'Keine',
         manualSortDone: 'Fertig',
         manualSortMultipleWriteFailure: '{count} Dateien fehlgeschlagen; erste: {path}: {message}'
@@ -95,8 +102,9 @@ export const STRINGS_DE = {
         reorderRootFoldersTitle: 'Navigation neu anordnen',
         reorderRootFoldersHint: 'Pfeile oder Ziehen zum Neuanordnen',
         vaultRootLabel: 'Vault',
-        resetRootToAlpha: 'Auf alphabetische Reihenfolge zurücksetzen',
-        resetRootToFrequency: 'Auf Häufigkeitsreihenfolge zurücksetzen',
+        resetAllFolders: 'Alle Ordner zurücksetzen',
+        resetAllTags: 'Alle Tags zurücksetzen',
+        resetAllProperties: 'Alle Eigenschaften zurücksetzen',
         pinShortcuts: 'Verknüpfungen anheften',
         pinShortcutsAndRecentFiles: 'Verknüpfungen und zuletzt verwendete Dateien anheften',
         unpinShortcuts: 'Anheftung von Verknüpfungen aufheben',
@@ -157,7 +165,15 @@ export const STRINGS_DE = {
         remove: 'Aus Verknüpfungen entfernen',
         removeAll: 'Alle Verknüpfungen entfernen',
         removeAllConfirm: 'Alle Verknüpfungen entfernen?',
-        folderNotesPinned: '{count} Ordnernotizen angeheftet'
+        folderNotesPinned: '{count} Ordnernotizen angeheftet',
+        addPeriodicNote: 'Periodische Notiz hinzufügen',
+        periodicNotes: {
+            day: 'Tagesnotiz',
+            week: 'Wochennotiz',
+            month: 'Monatsnotiz',
+            quarter: 'Quartalsnotiz',
+            year: 'Jahresnotiz'
+        }
     },
 
     // Pane header
@@ -255,10 +271,12 @@ export const STRINGS_DE = {
                     items: [
                         '`.key` Notizen mit einem Eigenschaftsschlüssel einschließen, der mit `key` beginnt.',
                         '`.key=value` Notizen einschließen, deren Eigenschaftswert `value` enthält.',
+                        '`.key=null` Notizen einschließen, bei denen die Eigenschaft `key` vorhanden ist und keinen Wert hat. `.key="null"` sucht nach dem Text `null`.',
                         '`."Reading Status"` Notizen mit einem Eigenschaftsschlüssel einschließen, der Leerzeichen enthält.',
                         '`."Reading Status"="In Progress"` Schlüssel und Werte mit Leerzeichen müssen in Anführungszeichen stehen.',
                         '`-.key` Notizen mit einem Eigenschaftsschlüssel ausschließen, der mit `key` beginnt.',
                         '`-.key=value` Notizen ausschließen, deren Eigenschaftswert `value` enthält.',
+                        '`-.key=null` Notizen ausschließen, bei denen die Eigenschaft `key` vorhanden ist und keinen Wert hat.',
                         'Cmd/Ctrl+Klick auf eine Eigenschaft zum Hinzufügen mit AND. Cmd/Ctrl+Shift+Klick zum Hinzufügen mit OR.'
                     ]
                 },
@@ -426,6 +444,7 @@ export const STRINGS_DE = {
         },
         copy: {
             title: 'Kopieren',
+            name: 'Name',
             noteLink: 'Notiz-Link',
             fileLink: 'Datei-Link',
             noteLinkAsFootnote: 'Notiz-Link als Fußnote',
@@ -543,8 +562,59 @@ export const STRINGS_DE = {
             moveSourcesToTrash: 'Quellnotizen nach dem Zusammenführen in den Papierkorb verschieben',
             mergeButton: 'Zusammenführen'
         },
-        navRainbowSection: {
-            title: (section: string) => `Regenbogenfarben: ${section}`
+        navRainbowThemes: {
+            title: 'Regenbogen-Designs',
+            builtInHeading: 'Integrierte Designs',
+            customHeading: 'Benutzerdefinierte Designs',
+            noCustomThemes: 'Dupliziere ein integriertes Design oder erstelle ein neues Design.',
+            newTheme: 'Neues Design',
+            defaultName: 'Benutzerdefiniertes Design',
+            copyName: (name: string) => `${name} (Kopie)`,
+            duplicate: 'Duplizieren',
+            edit: 'Bearbeiten',
+            deleteTitle: 'Regenbogen-Design löschen',
+            deleteMessage: (name: string) => `„${name}“ löschen? Bereiche, die es verwenden, werden auf „Keine“ gesetzt.`,
+            builtInNames: {
+                rainbow: 'Regenbogen',
+                'color-cycle': 'Farbzyklus',
+                pastel: 'Pastell',
+                fire: 'Feuer',
+                ice: 'Eis',
+                ocean: 'Ozean',
+                forest: 'Wald',
+                sunset: 'Sonnenuntergang',
+                '70s': '70er',
+                '80s': '80er'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Neues Regenbogen-Design',
+            editTitle: 'Regenbogen-Design bearbeiten',
+            name: 'Name',
+            transitionStyle: {
+                name: 'Übergangsstil',
+                desc: 'Interpolation zwischen den Farben.',
+                options: {
+                    hue: 'Farbton',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Gleichmäßige Helligkeit über Farbtöne',
+                desc: 'Interpoliert die Helligkeit zwischen den Farben bei Farbtonübergängen.'
+            },
+            separateDarkColors: {
+                name: 'Separate Farben für hellen und dunklen Modus',
+                desc: 'Verschiedene Farben für den hellen und dunklen Modus verwenden.'
+            },
+            colors: 'Farben',
+            addColor: 'Farbe hinzufügen',
+            removeColor: 'Farbe entfernen',
+            reverseColors: 'Farben umkehren',
+            colorStop: (index: number) => `Farbe ${index}`,
+            position: 'Position',
+            preview: 'Vorschau',
+            previewItem: (index: number) => `Ordner ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Symbole suchen...',
@@ -892,6 +962,7 @@ export const STRINGS_DE = {
             folderNoteConversionSuccess: 'Datei in Ordnernotiz in "{name}" konvertiert',
             folderMoved: 'Ordner "{name}" verschoben',
             deepLinkCopied: 'Obsidian-URL in die Zwischenablage kopiert',
+            nameCopied: 'Name in die Zwischenablage kopiert',
             pathCopied: 'Pfad in die Zwischenablage kopiert',
             relativePathCopied: 'Relativen Pfad in die Zwischenablage kopiert',
             linkCopied: 'Link in die Zwischenablage kopiert',
@@ -935,6 +1006,7 @@ export const STRINGS_DE = {
             cannotMoveIntoSelf: 'Ein Ordner kann nicht in sich selbst oder einen Unterordner verschoben werden.',
             itemAlreadyExists: 'Ein Element mit dem Namen "{name}" existiert bereits an diesem Ort.',
             failedToMove: 'Verschieben fehlgeschlagen: {error}',
+            failedToCopy: 'Kopieren von "{name}" fehlgeschlagen: {error}',
             failedToAddTag: 'Hinzufügen des Tags "{tag}" fehlgeschlagen',
             failedToSetProperty: 'Eigenschaft konnte nicht aktualisiert werden: {error}',
             failedToClearTags: 'Entfernen der Tags fehlgeschlagen',
@@ -947,7 +1019,9 @@ export const STRINGS_DE = {
             filesAlreadyHaveProperty: '{count} Dateien haben diese Eigenschaft bereits',
             noTagsToClear: 'Keine Tags zum Entfernen',
             fileImported: '1 Datei importiert',
-            filesImported: '{count} Dateien importiert'
+            filesImported: '{count} Dateien importiert',
+            fileCopied: '1 Datei kopiert',
+            filesCopied: '{count} Dateien kopiert'
         }
     },
 
@@ -970,6 +1044,9 @@ export const STRINGS_DE = {
         openMonthlyNote: 'Monatliche Notiz öffnen',
         openQuarterlyNote: 'Vierteljährliche Notiz öffnen',
         openYearlyNote: 'Jährliche Notiz öffnen',
+        openNextPeriodicNote: 'Nächste periodische Notiz öffnen',
+        openPreviousPeriodicNote: 'Vorherige periodische Notiz öffnen',
+        openParentPeriodicNote: 'Übergeordnete periodische Notiz öffnen',
         revealFile: 'Datei anzeigen', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Suchen', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Gesamten Vault durchsuchen', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1071,8 +1148,6 @@ export const STRINGS_DE = {
             exportFailed: 'Export des Metadaten-Berichts fehlgeschlagen'
         },
         index: {
-            label: 'Allgemein',
-            description: 'Versionshinweise, Support, Vault-Profil, Dateitypen und Eigenschaftsschlüssel.',
             groups: {
                 about: 'Über'
             }
@@ -1090,11 +1165,13 @@ export const STRINGS_DE = {
             },
             appearanceAndBehavior: {
                 label: 'Darstellung & Verhalten',
-                description: 'Verhalten, Tastaturnavigation, Maustasten, Darstellung und Formatierung.',
+                description: 'Verhalten, Tastaturnavigation, Maustasten, Doppelbereich, Darstellung und Formatierung.',
                 groups: {
                     startup: 'Start',
                     keyboardNavigation: 'Tastaturnavigation',
+                    multiSelection: 'Mehrfachauswahl',
                     mouseButtons: 'Maustasten',
+                    dualPane: 'Doppelbereich',
                     desktopAppearance: 'Desktop-Darstellung',
                     mobileAppearance: 'Mobile Darstellung',
                     appearance: 'Darstellung',
@@ -1200,7 +1277,8 @@ export const STRINGS_DE = {
                 description: 'Diagnose, Metadatenbereinigung, Import/Export und Zurücksetzen.',
                 groups: {
                     maintenance: 'Wartung',
-                    resetSettings: 'Einstellungen zurücksetzen'
+                    resetSettings: 'Einstellungen zurücksetzen',
+                    thirdPartyLicenses: 'Lizenzen von Drittanbietern'
                 }
             }
         },
@@ -1345,7 +1423,7 @@ export const STRINGS_DE = {
             },
             defaultGrouping: {
                 name: 'Standardgruppierung',
-                desc: 'Ohne Gruppierung bleibt die sortierte Liste flach. **Überschriften** kommentieren die sortierte Liste, ohne ihre Reihenfolge zu ändern: Benutzerdefiniert zeigt im Frontmatter definierte Überschriften, Datum fügt Datumsüberschriften ein. **Gruppen** ordnen die Liste neu: Ordner- und Eigenschaftsgruppen werden eigenständig geordnet, und die Notizen in jeder Gruppe folgen der Sortierreihenfolge.',
+                desc: 'Ohne Gruppierung bleibt die sortierte Liste flach. **Überschriften** kommentieren die sortierte Liste, ohne ihre Reihenfolge zu ändern: Benutzerdefiniert zeigt im Frontmatter definierte Überschriften, Datum fügt Datumsüberschriften ein. **Gruppen** ordnen die Liste neu: Ordner-, Dateityp- und Eigenschaftsgruppen werden eigenständig geordnet, und die Notizen in jeder Gruppe folgen der Sortierreihenfolge.',
                 families: {
                     headers: 'Überschriften',
                     groups: 'Gruppen'
@@ -1354,7 +1432,8 @@ export const STRINGS_DE = {
                     none: 'Nicht gruppieren',
                     custom: 'Benutzerdefiniert',
                     date: 'Datum',
-                    folder: 'Ordner'
+                    folder: 'Ordner',
+                    'file-type': 'Dateityp'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1554,6 +1633,10 @@ export const STRINGS_DE = {
                 name: 'Neue Notizen in neuem Tab öffnen',
                 desc: 'Wenn aktiviert, öffnet der Befehl „Neue Notiz erstellen“ Notizen in einem neuen Tab. Wenn deaktiviert, ersetzen Notizen den aktuellen Tab.'
             },
+            inlineRename: {
+                name: 'Inline-Umbenennung',
+                desc: 'Wenn deaktiviert, öffnet das Umbenennen von Dateien, Ordnern, Tags oder Eigenschaftsschlüsseln einen Dialog.'
+            },
             autoRevealActiveNote: {
                 name: 'Aktive Notiz automatisch anzeigen',
                 desc: 'Notizen automatisch anzeigen, wenn sie über Schnellauswahl, Links oder Suche geöffnet werden.'
@@ -1578,10 +1661,6 @@ export const STRINGS_DE = {
             autoSelectFirstNote: {
                 name: 'Erste Notiz automatisch auswählen',
                 desc: 'Die erste Notiz automatisch öffnen, wenn du Ordner, Tags oder Eigenschaften wechselst.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Auto-Scroll für Verknüpfungen deaktivieren',
-                desc: 'Navigationsbereich nicht scrollen beim Klicken auf Elemente in Verknüpfungen.'
             },
             expandOnSelection: {
                 name: 'Bei Auswahl erweitern',
@@ -1669,8 +1748,6 @@ export const STRINGS_DE = {
             calendarLocale: {
                 name: 'Gebietsschema',
                 desc: 'Steuert Kalenderdatumsformat, Wochennummerierung und ersten Wochentag.',
-                weekPathMismatchWarning:
-                    'Der sichtbare Kalender und die Pfade f\u00fcr w\u00f6chentliche Notizen verwenden unterschiedliche Wochenanf\u00e4nge oder Wochennummerierungen.',
                 options: {
                     systemDefault: 'Standard'
                 }
@@ -1784,7 +1861,9 @@ export const STRINGS_DE = {
                 momentLinkText: 'Moment-Datumsformat',
                 momentDescSuffix:
                     '. Unterordnernamen in Klammern setzen, z.B. [Work]/YYYY. Klicke auf das Vorlagensymbol, um eine Vorlage festzulegen. Vorlagenordner unter Dateioperationen & Vorlagen > Vorlagen festlegen.',
-                example: 'Aktuelle Syntax: {path}'
+                example: 'Aktuelle Syntax: {path}',
+                weekYearWarning:
+                    '"gggg" und "GGGG" sind Wochenjahre, daher können Daten um den Jahreswechsel das falsche Jahr erhalten. Verwende "YYYY".'
             },
             templateEngine: {
                 name: 'Vorlagen-Engine',
@@ -1829,11 +1908,17 @@ export const STRINGS_DE = {
             calendarWeeklyNotePattern: {
                 name: 'Wöchentliche Notizen',
                 parsingError:
-                    'Das Muster muss als vollständige Woche (Wochenjahr, Wochennummer) formatiert und wieder geparst werden können.',
-                weekPathMismatchWarning:
-                    'Pfade für wöchentliche Notizen verwenden das Gebietsschema für periodische Notizen. Verwende übereinstimmende Gebietsschemata oder "GGGG" mit "WW" für montagsbasierte Wochen.',
+                    'Das Muster muss als vollständige Woche (Jahr und Wochennummer, oder "YYYY", Monat und Tag) formatiert und wieder geparst werden können.',
+                dailyNotePathError:
+                    'Das Muster erzeugt dieselben Pfade wie das Muster für tägliche Notizen. Verwende ein anderes Muster für wöchentliche Notizen.',
+                isoWeeksWarning:
+                    'Wöchentliche Notizen verwenden ISO-Wochen ("W" oder "G"), daher beginnt der Kalender die Wochen am Montag und zeigt ISO-Wochennummern. Verwende "gggg" mit "ww" für Wochen, die dem Gebietsschema folgen.',
+                calendarYearWarning:
+                    'Wöchentliche Notizen übernehmen das Jahr aus "YYYY", daher erhält eine Woche 1, die im Dezember beginnt, das Vorjahr. Verwende "GGGG" mit "WW" oder "gggg" mit "ww".',
                 mixedWeekTokensWarning:
-                    'Dieses Muster mischt montagsbasierte Wochen-Token ("W" oder "G") mit gebietsschemabasierten Wochen-Token ("w" oder "g"). Verwende konsequent einen Satz: "GGGG" mit "WW" für montagsbasierte Wochen oder "gggg" mit "ww", wenn wöchentliche Notizen dem gewählten Gebietsschema folgen sollen.'
+                    'Wöchentliche Notizen mischen ISO-Wochen-Token ("W" oder "G") mit Gebietsschema-Wochen-Token ("w" oder "g"). Verwende "GGGG" mit "WW" für ISO-Wochen oder "gggg" mit "ww" für Wochen, die dem Gebietsschema folgen.',
+                weekPathMismatchWarning:
+                    'Das Gebietsschema des Kalenders und das Gebietsschema für periodische Notizen beginnen oder nummerieren Wochen unterschiedlich, daher passen die Pfade wöchentlicher Notizen nicht zu den Wochen im Kalender. Stelle beide auf dasselbe Gebietsschema ein oder verwende "GGGG" mit "WW" für ISO-Wochen.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Monatliche Notizen',
@@ -1906,7 +1991,10 @@ export const STRINGS_DE = {
                     downloadButtonText: 'Herunterladen',
                     copyNotice: 'Einstellungen in die Zwischenablage kopiert.',
                     downloadNotice: 'Einstellungen exportiert.',
-                    downloadError: 'Einstellungen konnten nicht heruntergeladen werden: {message}'
+                    downloadError: 'Einstellungen konnten nicht heruntergeladen werden: {message}',
+                    saveButtonText: 'Im Vault speichern',
+                    saveNotice: 'Einstellungen unter {path} gespeichert.',
+                    saveError: 'Einstellungen konnten nicht gespeichert werden: {message}'
                 }
             },
             resetAllSettings: {
@@ -1927,6 +2015,10 @@ export const STRINGS_DE = {
                     cmdCtrl: 'Cmd/Strg-Klick',
                     optionAlt: 'Option/Alt-Klick'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Dateien bei Mehrfachauswahl öffnen',
+                desc: 'Wenn deaktiviert, werden Dateien bei der Mehrfachauswahl nicht geöffnet.'
             },
             enterToOpenFiles: {
                 name: 'Enter drücken zum Öffnen',
@@ -2049,7 +2141,7 @@ export const STRINGS_DE = {
             },
             showFileTags: {
                 name: 'Datei-Tags anzeigen',
-                desc: 'Zeigt klickbare Tags in Datei-Elementen an.'
+                desc: 'Zeigt Tags in Datei-Elementen an.'
             },
             showFullTagPaths: {
                 name: 'Vollständige Tag-Pfade anzeigen',
@@ -2066,6 +2158,10 @@ export const STRINGS_DE = {
             showFileTagsInCompactMode: {
                 name: 'Datei-Tags im Kompaktmodus anzeigen',
                 desc: 'Tags anzeigen, wenn Datum, Vorschau und Bild ausgeblendet sind.'
+            },
+            selectTagsOnClick: {
+                name: 'Tags per Klick auswählen',
+                desc: 'Ein Klick auf ein Tag-Pill wählt den Tag im Navigationsbereich aus.'
             },
             showFileProperties: {
                 name: 'Datei-Eigenschaften anzeigen',
@@ -2144,13 +2240,17 @@ export const STRINGS_DE = {
                 name: 'Eigenschaften in separaten Zeilen anzeigen',
                 desc: 'Jede Eigenschaft in einer eigenen Zeile anzeigen.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Eigenschafts-Pills mit Notizen verknüpfen',
-                desc: 'Auf ein Eigenschafts-Pill klicken, um die verknüpfte Notiz zu öffnen.'
+            selectPropertiesOnClick: {
+                name: 'Eigenschaften per Klick auswählen',
+                desc: 'Ein Klick auf ein Eigenschafts-Pill wählt die Eigenschaft im Navigationsbereich aus.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Eigenschafts-Pills mit URLs verknüpfen',
-                desc: 'Auf ein Eigenschafts-Pill klicken, um die verknüpfte URL zu öffnen.'
+            openLinkedNotesOnClick: {
+                name: 'Verknüpfte Notizen per Klick öffnen',
+                desc: 'Ein Klick auf ein Eigenschafts-Pill mit einem Notizlink öffnet die verknüpfte Notiz.'
+            },
+            openUrlsOnClick: {
+                name: 'URLs per Klick öffnen',
+                desc: 'Ein Klick auf ein Eigenschafts-Pill mit einer URL öffnet die URL.'
             },
             dateFormat: {
                 name: 'Datumsformat',
@@ -2324,78 +2424,45 @@ export const STRINGS_DE = {
                     backgroundColor: 'Hintergrundfarbe'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Erste Farbe',
-                desc: 'Erste Farbe im Regenbogenverlauf.'
+            navRainbowIntensity: {
+                name: 'Farbintensität (Vault-Profil)',
+                desc: 'Bei Hintergrundfarbe wird die Deckkraft der Regenbogenfarben festgelegt. Bei Textfarbe wird festgelegt, wie viel Regenbogenfarbe in die Textfarbe gemischt wird.'
             },
-            navRainbowLastColor: {
-                name: 'Letzte Farbe',
-                desc: 'Letzte Farbe im Regenbogenverlauf.'
+            navRainbowShortcuts: {
+                name: 'Verknüpfungen',
+                desc: 'Färbt Verknüpfungen mit dem ausgewählten Regenbogen-Design.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Übergangsstil',
-                desc: 'Interpolation zwischen der ersten und letzten Farbe.',
-                options: {
-                    hue: 'Farbton',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Zuletzt verwendete Elemente',
+                desc: 'Färbt zuletzt verwendete Elemente mit dem ausgewählten Regenbogen-Design.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Auf Verknüpfungen anwenden',
-                desc: 'Regenbogenfarben auf Verknüpfungen anwenden.'
+            navRainbowFolders: {
+                name: 'Ordner',
+                desc: 'Färbt Ordner mit dem ausgewählten Regenbogen-Design.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Auf zuletzt verwendete Elemente anwenden',
-                desc: 'Regenbogenfarben auf zuletzt verwendete Elemente anwenden.'
+            navRainbowFolderScope: 'Ordnerbereich',
+            navRainbowTags: {
+                name: 'Tags',
+                desc: 'Färbt Tags mit dem ausgewählten Regenbogen-Design.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Auf Ordner anwenden',
-                desc: 'Regenbogenfarben auf Ordner anwenden.'
+            navRainbowTagScope: 'Tag-Bereich',
+            navRainbowProperties: {
+                name: 'Eigenschaften',
+                desc: 'Färbt Eigenschaften mit dem ausgewählten Regenbogen-Design.'
             },
-            navRainbowFolderScope: {
-                name: 'Ordnerbereich',
-                desc: 'Auswählen, welche Ordnerebenen Farbzuweisungen starten.',
-                options: {
-                    root: 'Stammebene',
-                    child: 'Unterebene',
-                    all: 'Jede Ebene'
-                }
+            navRainbowPropertyScope: 'Eigenschaftsbereich',
+            navRainbowScopeOptions: {
+                root: 'Stammebene',
+                child: 'Unterebene',
+                all: 'Jede Ebene'
             },
-            navRainbowApplyToTags: {
-                name: 'Auf Tags anwenden',
-                desc: 'Regenbogenfarben auf Tags anwenden.'
-            },
-            navRainbowTagScope: {
-                name: 'Tag-Bereich',
-                desc: 'Auswählen, welche Tag-Ebenen Farbzuweisungen starten.',
-                options: {
-                    root: 'Stammebene',
-                    child: 'Unterebene',
-                    all: 'Jede Ebene'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Auf Eigenschaften anwenden',
-                desc: 'Regenbogenfarben auf Eigenschaften anwenden.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Gleichmäßige Helligkeit über Farbtöne', // (English: Consistent brightness across hues)
-                desc: 'Interpoliert die Helligkeit zwischen den Start- und Endfarben bei Farbtonübergängen.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Separate Farben für hellen und dunklen Modus', // (English: Separate light and dark mode colors)
-                desc: 'Verschiedene Regenbogenfarben für den hellen und dunklen Modus verwenden.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Keine',
+            navRainbowThemes: {
+                name: 'Regenbogen-Designs',
+                desc: 'Benutzerdefinierte Regenbogen-Designs erstellen, bearbeiten und löschen.',
+                buttonText: 'Designs verwalten'
             },
             navRainbowCopyLightToDark: 'Farbe des hellen Modus in den dunklen Modus kopieren', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Eigenschaftsbereich',
-                desc: 'Auswählen, welche Eigenschaftsebenen Farbzuweisungen starten.',
-                options: {
-                    root: 'Stammebene',
-                    child: 'Unterebene',
-                    all: 'Jede Ebene'
-                }
-            },
             collapseItems: {
                 name: 'Elemente einklappen',
                 desc: 'Wähle, was die Schaltfläche zum Ein-/Ausklappen beeinflusst.',
@@ -2447,6 +2514,14 @@ export const STRINGS_DE = {
             showTags: {
                 name: 'Tags anzeigen',
                 desc: 'Tag-Bereich im Navigator anzeigen.'
+            },
+            tagSource: {
+                name: 'Tag-Quelle',
+                desc: 'Bei „Nur Frontmatter“ werden Tags im Notiztext ausgeblendet und beim Umbenennen, Entfernen oder Löschen von Tags nicht verändert.',
+                options: {
+                    all: 'Frontmatter und Notiztext',
+                    frontmatter: 'Nur Frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Tag-Symbole anzeigen',
@@ -2533,7 +2608,7 @@ export const STRINGS_DE = {
             },
             folderNoteType: {
                 name: 'Standardtyp für Ordnernotizen',
-                desc: 'Ordnernotiztyp, der über das Kontextmenü erstellt wird.',
+                desc: 'Ordnernotiztyp, der über das Kontextmenü erstellt und bevorzugt wird, wenn ein Ordner Ordnernotizen mehrerer Typen enthält.',
                 options: {
                     ask: 'Beim Erstellen fragen',
                     markdown: 'Markdown',
@@ -2635,6 +2710,11 @@ export const STRINGS_DE = {
                 desc: 'Kommagetrennte Liste von Frontmatter-Feldern. Erster nicht-leerer Wert wird verwendet. Fällt auf Dateinamen zurück.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Format des Notiznamens',
+                desc: 'Name, der für Notizen mit einem Frontmatter-Namen angezeigt wird. {{name}} ist der Frontmatter-Name, {{filename}} der Dateiname und {{date}} oder {{date:FORMAT}} das Datum einer täglichen Notiz. Enthält das Format {{date}}, zeigen Notizen, die keine täglichen Notizen sind, nur den Frontmatter-Namen.',
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: 'Symbolfeld',
                 desc: 'Frontmatter-Feld für Dateisymbole. Leer lassen, um Symbole aus den Einstellungen zu verwenden.',
@@ -2682,11 +2762,6 @@ export const STRINGS_DE = {
                 desc: 'Wenn du Notebook Navigator liebst, ziehe bitte in Betracht, die weitere Entwicklung zu unterstützen.',
                 buttonText: '❤️ Sponsor',
                 coffeeButton: '☕️ Spendiere mir einen Kaffee'
-            },
-            otherPlugins: {
-                name: 'Schau dir meine anderen Plugins an',
-                betterPaste: 'Räumt eingefügten Text, Links und Bilder auf',
-                pixelPerfectImage: 'Exakte Bildgrößen und mehr'
             },
             checkForNewVersionOnStart: {
                 name: 'Beim Start nach neuer Version suchen',

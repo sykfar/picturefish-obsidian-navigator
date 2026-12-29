@@ -46,7 +46,6 @@ export const STRINGS_ZH_TW = {
         restoreDefault: '還原預設值', // Button text for restoring values to defaults (English: Restore default)
         submit: '提交',
         save: '儲存', // Button text for saving settings and dialogs (English: Save)
-        configure: '設定', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: '淺色模式', // Label for light theme mode (English: Light mode)
         darkMode: '深色模式', // Label for dark theme mode (English: Dark mode)
         noSelection: '未選擇',
@@ -74,6 +73,14 @@ export const STRINGS_ZH_TW = {
         manualSortHint: '拖曳以重新排序。順序會以數字索引值儲存在屬性「{property}」中。',
         manualSortNonMarkdownHint: '非 Markdown 檔案顯示於底部，無法重新排序。',
         unsortedSection: '未排序',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} 張投影片',
+            slideCountOne: '1 張投影片',
+            theme: '主題',
+            slides: '投影片',
+            size: '尺寸'
+        },
         propertyGroupNoValue: '無',
         manualSortDone: '完成',
         manualSortMultipleWriteFailure: '{count} 個檔案失敗；第一個：{path}: {message}'
@@ -95,8 +102,9 @@ export const STRINGS_ZH_TW = {
         reorderRootFoldersTitle: '重新排列導覽',
         reorderRootFoldersHint: '使用方向鍵或拖曳來重新排列',
         vaultRootLabel: '儲存庫',
-        resetRootToAlpha: '重設為字母順序',
-        resetRootToFrequency: '重設為頻率排序',
+        resetAllFolders: '重設所有資料夾',
+        resetAllTags: '重設所有標籤',
+        resetAllProperties: '重設所有屬性',
         pinShortcuts: '釘選捷徑',
         pinShortcutsAndRecentFiles: '釘選捷徑和最近檔案',
         unpinShortcuts: '取消釘選捷徑',
@@ -156,7 +164,15 @@ export const STRINGS_ZH_TW = {
         remove: '從捷徑移除',
         removeAll: '移除所有捷徑',
         removeAllConfirm: '移除所有捷徑？',
-        folderNotesPinned: '已釘選 {count} 個資料夾筆記'
+        folderNotesPinned: '已釘選 {count} 個資料夾筆記',
+        addPeriodicNote: '新增週期筆記',
+        periodicNotes: {
+            day: '每日筆記',
+            week: '週記',
+            month: '月記',
+            quarter: '季度筆記',
+            year: '年度筆記'
+        }
     },
 
     // Pane header
@@ -253,10 +269,12 @@ export const STRINGS_ZH_TW = {
                     items: [
                         '`.key` 包含屬性鍵以 `key` 開頭的筆記。',
                         '`.key=value` 包含屬性值含有 `value` 的筆記。',
+                        '`.key=null` 包含具有屬性 `key` 但其值為空的筆記。`.key="null"` 搜尋文字 `null`。',
                         '`."Reading Status"` 包含屬性鍵包含空格的筆記。',
                         '`."Reading Status"="In Progress"` 包含空格的鍵和值必須用雙引號括起來。',
                         '`-.key` 排除屬性鍵以 `key` 開頭的筆記。',
                         '`-.key=value` 排除屬性值含有 `value` 的筆記。',
+                        '`-.key=null` 排除具有屬性 `key` 但其值為空的筆記。',
                         'Cmd/Ctrl+點擊屬性以 AND 方式新增。Cmd/Ctrl+Shift+點擊以 OR 方式新增。'
                     ]
                 },
@@ -424,6 +442,7 @@ export const STRINGS_ZH_TW = {
         },
         copy: {
             title: '複製',
+            name: '名稱',
             noteLink: '筆記連結',
             fileLink: '檔案連結',
             noteLinkAsFootnote: '註腳形式的筆記連結',
@@ -539,8 +558,59 @@ export const STRINGS_ZH_TW = {
             moveSourcesToTrash: '合併後將來源筆記移至回收桶',
             mergeButton: '合併'
         },
-        navRainbowSection: {
-            title: (section: string) => `彩虹顏色: ${section}`
+        navRainbowThemes: {
+            title: '彩虹主題',
+            builtInHeading: '內建主題',
+            customHeading: '自訂主題',
+            noCustomThemes: '複製內建主題或新增主題。',
+            newTheme: '新增主題',
+            defaultName: '自訂主題',
+            copyName: (name: string) => `${name} 副本`,
+            duplicate: '複製',
+            edit: '編輯',
+            deleteTitle: '刪除彩虹主題',
+            deleteMessage: (name: string) => `刪除「${name}」？使用此主題的區段將設為「無」。`,
+            builtInNames: {
+                rainbow: '彩虹',
+                'color-cycle': '色彩循環',
+                pastel: '粉彩',
+                fire: '火焰',
+                ice: '冰霜',
+                ocean: '海洋',
+                forest: '森林',
+                sunset: '夕陽',
+                '70s': '70年代',
+                '80s': '80年代'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: '新增彩虹主題',
+            editTitle: '編輯彩虹主題',
+            name: '名稱',
+            transitionStyle: {
+                name: '過渡樣式',
+                desc: '顏色之間使用的插值。',
+                options: {
+                    hue: '色相',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: '色相間一致的亮度',
+                desc: '在色相過渡期間於各顏色之間插值亮度。'
+            },
+            separateDarkColors: {
+                name: '分別設定淺色和深色模式顏色',
+                desc: '為淺色模式和深色模式使用不同的顏色。'
+            },
+            colors: '顏色',
+            addColor: '新增顏色',
+            removeColor: '移除顏色',
+            reverseColors: '反轉顏色順序',
+            colorStop: (index: number) => `顏色 ${index}`,
+            position: '位置',
+            preview: '預覽',
+            previewItem: (index: number) => `資料夾 ${index}`
         },
         iconPicker: {
             searchPlaceholder: '搜尋圖示...',
@@ -881,6 +951,7 @@ export const STRINGS_ZH_TW = {
             folderNoteConversionSuccess: '已在「{name}」中將檔案轉換為資料夾筆記',
             folderMoved: '已移動資料夾「{name}」',
             deepLinkCopied: 'Obsidian URL 已複製到剪貼簿',
+            nameCopied: '名稱已複製到剪貼簿',
             pathCopied: '路徑已複製到剪貼簿',
             relativePathCopied: '相對路徑已複製到剪貼簿',
             linkCopied: '連結已複製到剪貼簿',
@@ -924,6 +995,7 @@ export const STRINGS_ZH_TW = {
             cannotMoveIntoSelf: '無法將資料夾移動到自身或其子資料夾中。',
             itemAlreadyExists: '此位置已存在名為「{name}」的項目。',
             failedToMove: '移動失敗：{error}',
+            failedToCopy: '複製「{name}」失敗：{error}',
             failedToAddTag: '新增標籤「{tag}」失敗',
             failedToSetProperty: '更新屬性失敗：{error}',
             failedToClearTags: '清除標籤失敗',
@@ -936,7 +1008,9 @@ export const STRINGS_ZH_TW = {
             filesAlreadyHaveProperty: '{count} 個檔案已擁有此屬性',
             noTagsToClear: '沒有要清除的標籤',
             fileImported: '已匯入 1 個檔案',
-            filesImported: '已匯入 {count} 個檔案'
+            filesImported: '已匯入 {count} 個檔案',
+            fileCopied: '已複製 1 個檔案',
+            filesCopied: '已複製 {count} 個檔案'
         }
     },
 
@@ -959,6 +1033,9 @@ export const STRINGS_ZH_TW = {
         openMonthlyNote: '開啟每月筆記',
         openQuarterlyNote: '開啟季度筆記',
         openYearlyNote: '開啟每年筆記',
+        openNextPeriodicNote: '開啟下一個週期筆記',
+        openPreviousPeriodicNote: '開啟上一個週期筆記',
+        openParentPeriodicNote: '開啟上層週期筆記',
         revealFile: '定位檔案',
         search: '搜尋',
         searchVaultRoot: '搜尋整個儲存庫',
@@ -1059,8 +1136,6 @@ export const STRINGS_ZH_TW = {
             exportFailed: '匯出中繼資料報告失敗'
         },
         index: {
-            label: '一般',
-            description: '發行說明、支援、儲存庫設定檔、檔案類型與屬性鍵。',
             groups: {
                 about: '關於'
             }
@@ -1078,11 +1153,13 @@ export const STRINGS_ZH_TW = {
             },
             appearanceAndBehavior: {
                 label: '外觀與行為',
-                description: '行為、鍵盤導覽、滑鼠按鈕、外觀與格式。',
+                description: '行為、鍵盤導覽、滑鼠按鈕、雙窗格、外觀與格式。',
                 groups: {
                     startup: '啟動',
                     keyboardNavigation: '鍵盤導覽',
+                    multiSelection: '多選',
                     mouseButtons: '滑鼠按鈕',
+                    dualPane: '雙窗格',
                     desktopAppearance: '桌面外觀',
                     mobileAppearance: '行動裝置外觀',
                     appearance: '外觀',
@@ -1187,7 +1264,8 @@ export const STRINGS_ZH_TW = {
                 description: '診斷、中繼資料清理、匯入/匯出與重設。',
                 groups: {
                     maintenance: '維護',
-                    resetSettings: '重設設定'
+                    resetSettings: '重設設定',
+                    thirdPartyLicenses: '第三方授權'
                 }
             }
         },
@@ -1329,7 +1407,7 @@ export const STRINGS_ZH_TW = {
             },
             defaultGrouping: {
                 name: '預設分組',
-                desc: '不分組會將排序結果維持為單一列表。**標題**在不改變順序的情況下為其加上標註：自訂顯示在 frontmatter 中定義的標題，日期插入日期標題。**分組**會重新排列列表：資料夾和屬性分組按自身順序排列，每個分組內的筆記遵循排序方式。',
+                desc: '不分組會將排序結果維持為單一列表。**標題**在不改變順序的情況下為其加上標註：自訂顯示在 frontmatter 中定義的標題，日期插入日期標題。**分組**會重新排列列表：資料夾、檔案類型和屬性分組按自身順序排列，每個分組內的筆記遵循排序方式。',
                 families: {
                     headers: '標題',
                     groups: '分組'
@@ -1338,7 +1416,8 @@ export const STRINGS_ZH_TW = {
                     none: '不分組',
                     custom: '自訂',
                     date: '日期',
-                    folder: '資料夾'
+                    folder: '資料夾',
+                    'file-type': '檔案類型'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1538,6 +1617,10 @@ export const STRINGS_ZH_TW = {
                 name: '在新分頁中開啟新筆記',
                 desc: '啟用後，「建立新筆記」命令會在新分頁中開啟筆記。停用後，筆記將取代目前的分頁。'
             },
+            inlineRename: {
+                name: '行內重新命名',
+                desc: '停用後，重新命名檔案、資料夾、標籤或屬性鍵時會開啟對話方塊。'
+            },
             autoRevealActiveNote: {
                 name: '自動定位使用中的筆記',
                 desc: '從快速切換器、連結或搜尋開啟筆記時自動定位。'
@@ -1562,10 +1645,6 @@ export const STRINGS_ZH_TW = {
             autoSelectFirstNote: {
                 name: '自動選擇第一個筆記',
                 desc: '切換資料夾、標籤或屬性時自動開啟第一個筆記。'
-            },
-            disableShortcutAutoScroll: {
-                name: '停用捷徑自動捲動',
-                desc: '點按捷徑中的項目時不捲動導覽窗格。'
             },
             expandOnSelection: {
                 name: '選取時展開',
@@ -1653,7 +1732,6 @@ export const STRINGS_ZH_TW = {
             calendarLocale: {
                 name: '日曆語言',
                 desc: '控制日曆日期格式、週編號和每週的第一天。',
-                weekPathMismatchWarning: '可見日曆和週記路徑使用了不同的每週起始日或週編號方式。',
                 options: {
                     systemDefault: '系統預設'
                 }
@@ -1767,7 +1845,8 @@ export const STRINGS_ZH_TW = {
                 momentLinkText: 'Moment 日期格式',
                 momentDescSuffix:
                     ' 設定路徑。將子資料夾名稱用方括號括起來，例如 [Work]/YYYY。點擊範本圖示設定範本。在檔案操作與範本 > 範本中設定範本資料夾位置。',
-                example: '目前語法：{path}'
+                example: '目前語法：{path}',
+                weekYearWarning: '"gggg" 和 "GGGG" 是週年份，因此新年前後的日期可能得到錯誤的年份。請使用 "YYYY"。'
             },
             templateEngine: {
                 name: '範本引擎',
@@ -1809,10 +1888,16 @@ export const STRINGS_ZH_TW = {
             },
             calendarWeeklyNotePattern: {
                 name: '週記',
-                parsingError: '模式必須能格式化並重新解析為完整週（週年、週數）。',
-                weekPathMismatchWarning: '週記路徑使用週期筆記語言。請使用相符的語言，或使用 "GGGG" 搭配 "WW" 以星期一為基準的週。',
+                parsingError: '模式必須能格式化並重新解析為完整週（年份和週數，或 "YYYY"、月和日）。',
+                dailyNotePathError: '此模式產生的路徑與每日筆記模式相同。請為週記使用其他模式。',
+                isoWeeksWarning:
+                    '週記使用 ISO 週（"W" 或 "G"），因此日曆以星期一作為每週的第一天，並顯示 ISO 週數。若要讓週遵循語言設定，請使用 "gggg" 搭配 "ww"。',
+                calendarYearWarning:
+                    '週記從 "YYYY" 取得年份，因此始於十二月的第 1 週會得到前一年。請使用 "GGGG" 搭配 "WW"，或 "gggg" 搭配 "ww"。',
                 mixedWeekTokensWarning:
-                    '此模式混用了以星期一為基準的週標記（"W" 或 "G"）和以語言為基準的週標記（"w" 或 "g"）。請始終使用同一組：以星期一為基準的週使用 "GGGG" 搭配 "WW"，若週記應遵循所選語言設定，則使用 "gggg" 搭配 "ww"。'
+                    '週記混用了 ISO 週標記（"W" 或 "G"）和語言週標記（"w" 或 "g"）。ISO 週請使用 "GGGG" 搭配 "WW"，遵循語言設定的週請使用 "gggg" 搭配 "ww"。',
+                weekPathMismatchWarning:
+                    '日曆語言與週期筆記語言的每週起始日或週編號不同，因此週記路徑與日曆中的週不一致。請將兩者設為相同的語言，或在 ISO 週中使用 "GGGG" 搭配 "WW"。'
             },
             calendarMonthlyNotePattern: {
                 name: '月記',
@@ -1884,7 +1969,10 @@ export const STRINGS_ZH_TW = {
                     downloadButtonText: '下載',
                     copyNotice: '設定已複製到剪貼簿。',
                     downloadNotice: '設定已匯出。',
-                    downloadError: '下載設定失敗：{message}'
+                    downloadError: '下載設定失敗：{message}',
+                    saveButtonText: '儲存到儲存庫',
+                    saveNotice: '設定已儲存到 {path}。',
+                    saveError: '儲存設定失敗：{message}'
                 }
             },
             resetAllSettings: {
@@ -1904,6 +1992,10 @@ export const STRINGS_ZH_TW = {
                     cmdCtrl: 'Cmd/Ctrl 點按',
                     optionAlt: 'Option/Alt 點按'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: '多選時開啟檔案',
+                desc: '停用後，選取多個檔案時不會開啟檔案。'
             },
             enterToOpenFiles: {
                 name: '按 Enter 鍵開啟檔案',
@@ -2025,7 +2117,7 @@ export const STRINGS_ZH_TW = {
             },
             showFileTags: {
                 name: '顯示檔案標籤',
-                desc: '在檔案項目中顯示可點按的標籤。'
+                desc: '在檔案項目中顯示標籤。'
             },
             showFullTagPaths: {
                 name: '顯示完整標籤路徑',
@@ -2042,6 +2134,10 @@ export const STRINGS_ZH_TW = {
             showFileTagsInCompactMode: {
                 name: '在精簡模式中顯示檔案標籤',
                 desc: '當日期、預覽和圖片被隱藏時顯示標籤。'
+            },
+            selectTagsOnClick: {
+                name: '點擊時選取標籤',
+                desc: '點擊標籤標記會在導覽窗格中選取該標籤。'
             },
             showFileProperties: {
                 name: '顯示檔案屬性',
@@ -2119,13 +2215,17 @@ export const STRINGS_ZH_TW = {
                 name: '在個別行中顯示屬性',
                 desc: '將每個屬性顯示在個別行中。'
             },
-            linkPropertyPillsToNotes: {
-                name: '將屬性標記連結到筆記',
-                desc: '點擊屬性標記以開啟連結的筆記。'
+            selectPropertiesOnClick: {
+                name: '點擊時選取屬性',
+                desc: '點擊屬性標記會在導覽窗格中選取該屬性。'
             },
-            linkPropertyPillsToUrls: {
-                name: '將屬性標記連結到 URL',
-                desc: '點擊屬性標記以開啟連結的 URL。'
+            openLinkedNotesOnClick: {
+                name: '點擊時開啟連結的筆記',
+                desc: '點擊包含筆記連結的屬性標記會開啟連結的筆記。'
+            },
+            openUrlsOnClick: {
+                name: '點擊時開啟 URL',
+                desc: '點擊包含 URL 的屬性標記會開啟該 URL。'
             },
             dateFormat: {
                 name: '日期格式',
@@ -2300,78 +2400,45 @@ export const STRINGS_ZH_TW = {
                     backgroundColor: '背景顏色'
                 }
             },
-            navRainbowFirstColor: {
-                name: '第一個顏色',
-                desc: '彩虹漸層中的第一個顏色。'
+            navRainbowIntensity: {
+                name: '顏色強度（儲存庫設定檔）',
+                desc: '使用背景顏色時，設定彩虹顏色的不透明度。使用文字顏色時，設定混入文字顏色的彩虹顏色比例。'
             },
-            navRainbowLastColor: {
-                name: '最後一個顏色',
-                desc: '彩虹漸層中的最後一個顏色。'
+            navRainbowShortcuts: {
+                name: '捷徑',
+                desc: '使用所選彩虹主題為捷徑著色。'
             },
-            navRainbowTransitionStyle: {
-                name: '過渡樣式',
-                desc: '第一個和最後一個顏色之間使用的插值。',
-                options: {
-                    hue: '色相',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: '最近項目',
+                desc: '使用所選彩虹主題為最近項目著色。'
             },
-            navRainbowApplyToShortcuts: {
-                name: '套用到捷徑',
-                desc: '將彩虹顏色套用到捷徑。'
+            navRainbowFolders: {
+                name: '資料夾',
+                desc: '使用所選彩虹主題為資料夾著色。'
             },
-            navRainbowApplyToRecentItems: {
-                name: '套用到最近項目',
-                desc: '將彩虹顏色套用到最近項目。'
+            navRainbowFolderScope: '資料夾範圍',
+            navRainbowTags: {
+                name: '標籤',
+                desc: '使用所選彩虹主題為標籤著色。'
             },
-            navRainbowApplyToFolders: {
-                name: '套用到資料夾',
-                desc: '將彩虹顏色套用到資料夾。'
+            navRainbowTagScope: '標籤範圍',
+            navRainbowProperties: {
+                name: '屬性',
+                desc: '使用所選彩虹主題為屬性著色。'
             },
-            navRainbowFolderScope: {
-                name: '資料夾範圍',
-                desc: '選擇哪些資料夾層級開始顏色指派。',
-                options: {
-                    root: '根層級',
-                    child: '子層級',
-                    all: '每個層級'
-                }
+            navRainbowPropertyScope: '屬性範圍',
+            navRainbowScopeOptions: {
+                root: '根層級',
+                child: '子層級',
+                all: '每個層級'
             },
-            navRainbowApplyToTags: {
-                name: '套用到標籤',
-                desc: '將彩虹顏色套用到標籤。'
-            },
-            navRainbowTagScope: {
-                name: '標籤範圍',
-                desc: '選擇哪些標籤層級開始顏色指派。',
-                options: {
-                    root: '根層級',
-                    child: '子層級',
-                    all: '每個層級'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: '套用到屬性',
-                desc: '將彩虹顏色套用到屬性。'
-            },
-            navRainbowConsistentBrightness: {
-                name: '色相間一致的亮度', // (English: Consistent brightness across hues)
-                desc: '在色相過渡期間在起始顏色和結束顏色之間插值亮度。' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: '分別設定淺色和深色模式顏色', // (English: Separate light and dark mode colors)
-                desc: '為淺色模式和深色模式使用不同的彩虹顏色。' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: '無',
+            navRainbowThemes: {
+                name: '彩虹主題',
+                desc: '建立、編輯和刪除自訂彩虹主題。',
+                buttonText: '管理主題'
             },
             navRainbowCopyLightToDark: '將淺色模式顏色複製到深色模式', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: '屬性範圍',
-                desc: '選擇哪些屬性層級開始顏色指派。',
-                options: {
-                    root: '根層級',
-                    child: '子層級',
-                    all: '每個層級'
-                }
-            },
             collapseItems: {
                 name: '摺疊項目',
                 desc: '選擇展開/摺疊全部按鈕影響的內容。',
@@ -2423,6 +2490,14 @@ export const STRINGS_ZH_TW = {
             showTags: {
                 name: '顯示標籤',
                 desc: '在導覽器中顯示標籤區段。'
+            },
+            tagSource: {
+                name: '標籤來源',
+                desc: '僅使用 frontmatter 時，筆記內文中的標籤會被隱藏，並且在重新命名、移除或刪除標籤時保持不變。',
+                options: {
+                    all: 'Frontmatter 和筆記內文',
+                    frontmatter: '僅 frontmatter'
+                }
             },
             showTagIcons: {
                 name: '顯示標籤圖示',
@@ -2509,7 +2584,7 @@ export const STRINGS_ZH_TW = {
             },
             folderNoteType: {
                 name: '預設資料夾筆記類型',
-                desc: '從右鍵選單建立的資料夾筆記類型。',
+                desc: '從右鍵選單建立的資料夾筆記類型；當資料夾有多種類型的資料夾筆記時優先使用此類型。',
                 options: {
                     ask: '建立時詢問',
                     markdown: 'Markdown',
@@ -2610,6 +2685,11 @@ export const STRINGS_ZH_TW = {
                 desc: '逗號分隔的前置欄位列表。使用第一個非空值。回退到檔名。',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: '筆記名稱格式',
+                desc: '為具有前置欄位名稱的筆記顯示的名稱。{{name}} 是前置欄位名稱，{{filename}} 是檔名，{{date}} 或 {{date:FORMAT}} 是每日筆記的日期。格式包含 {{date}} 時，非每日筆記只顯示前置欄位名稱。',
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: '圖示欄位',
                 desc: '檔案圖示的前置欄位。留空使用儲存在設定中的圖示。',
@@ -2657,11 +2737,6 @@ export const STRINGS_ZH_TW = {
                 desc: '如果您喜歡使用 Notebook Navigator，請考慮支持其持續開發。',
                 buttonText: '❤️ 贊助',
                 coffeeButton: '☕️ 請我喝咖啡'
-            },
-            otherPlugins: {
-                name: '看看我的其他外掛程式',
-                betterPaste: '整理貼上的文字、連結和圖片',
-                pixelPerfectImage: '精確的圖片縮放等'
             },
             checkForNewVersionOnStart: {
                 name: '啟動時檢查新版本',

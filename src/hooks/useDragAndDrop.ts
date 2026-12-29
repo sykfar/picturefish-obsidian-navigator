@@ -35,8 +35,10 @@ import { buildFilePathInFolder, generateUniqueFilename } from '../utils/fileCrea
 import { setNativeDragPreview } from '../utils/nativeDragPreview';
 import { normalizeTagPathValue } from '../utils/tagPrefixMatcher';
 import { runAsyncAction } from '../utils/async';
+import { hasSubfolders } from '../utils/fileFilters';
 import {
     extractFilePathsFromDataTransfer,
+    getVaultItemFolderDropEffect,
     hasExternalFileDragType,
     hasObsidianFileDragType,
     hasPotentialObsidianFileDragType
@@ -211,7 +213,11 @@ const setNativeFileDragPayload = (dataTransfer: DataTransfer, vaultName: string,
     dataTransfer.setData(TEXT_URI_LIST_MIME, payload);
 };
 
-export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>) {
+/**
+ * @param isExcludedFolderPath - Whether a folder is hidden, by Hide folders patterns or by a rule on its folder note;
+ * hovering a folder during a drag expands it only when it has a subfolder the tree shows.
+ */
+export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>, isExcludedFolderPath: (folderPath: string) => boolean) {
     const { app, isMobile, tagTreeService } = useServices();
     const fileSystemOps = useFileSystemOps();
     const tagOperations = useTagOperations();
@@ -232,6 +238,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
     const expandedFoldersRef = useRef(expansionState.expandedFolders);
     const expandedTagsRef = useRef(expansionState.expandedTags);
     const dragTypeRef = useRef<DragItemType | null>(null);
+    // Effect the last dragover announced on dragOverElement; the drop performs it so the result matches the cursor
     const dragOverDropEffectRef = useRef<DataTransfer['dropEffect'] | null>(null);
     // Stores display path of dragged tag for rename operations
     const dragTagDisplayRef = useRef<string | null>(null);
@@ -239,6 +246,9 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
     const dragTagCanonicalRef = useRef<string | null>(null);
     const suppressClickUntilRef = useRef(0);
     const draggingElementsRef = useRef<Set<HTMLElement>>(new Set());
+    // The object this hook last assigned to app.dragManager.draggable, so cleanup can tell it apart from the
+    // payload of a drag that started elsewhere
+    const ownedDragManagerPayloadRef = useRef<DragManagerPayload | null>(null);
     const springLoadedInitialDelayMs = useMemo(() => {
         const delaySeconds = settings.springLoadedFoldersInitialDelay;
         if (!Number.isFinite(delaySeconds)) {
@@ -255,8 +265,9 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
     }, [settings.springLoadedFoldersSubsequentDelay]);
 
     /**
-     * Sets or clears the drag payload in Obsidian's internal drag manager.
-     * This allows other plugins (like Excalidraw) to access drag metadata.
+     * Sets or clears the drag payload in Obsidian's internal drag manager and records it as the navigator's.
+     * Drop targets such as Canvas, Bookmarks and plugins like Excalidraw read the payload at drop.
+     * Call it only from a drag the navigator started; cleanup uses clearOwnedDragManagerPayload.
      *
      * @param payload - Drag metadata to set, or null to clear
      */
@@ -269,18 +280,34 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             try {
                 if (!payload) {
                     app.dragManager.draggable = null;
+                    ownedDragManagerPayloadRef.current = null;
                     return;
                 }
 
                 const existingPayload = app.dragManager.draggable;
                 const mergedPayload: DragManagerPayload = existingPayload ? { ...existingPayload, ...payload } : { ...payload };
                 app.dragManager.draggable = mergedPayload;
+                ownedDragManagerPayloadRef.current = mergedPayload;
             } catch (error) {
                 console.error('[Notebook Navigator] Failed to set drag payload', error);
             }
         },
         [app]
     );
+
+    /**
+     * Clears the drag manager payload only while it is still the one the navigator set.
+     * Every drag in the app shares app.dragManager.draggable: a drag that started elsewhere, such as a Bases card
+     * or a file explorer item, owns its payload until Obsidian clears it on dragend, and drop targets read it at drop.
+     * Clearing it unconditionally makes Canvas create a text node with the obsidian:// URL instead of a file node.
+     */
+    const clearOwnedDragManagerPayload = useCallback(() => {
+        const ownedPayload = ownedDragManagerPayloadRef.current;
+        ownedDragManagerPayloadRef.current = null;
+        if (ownedPayload && hasDragManager(app) && app.dragManager.draggable === ownedPayload) {
+            app.dragManager.draggable = null;
+        }
+    }, [app]);
 
     /**
      * Type guard to check if an element is an HTMLElement
@@ -569,6 +596,13 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                 const folder = app.vault.getFolderByPath(path);
                 if (folder) {
                     internalDragSession.setSession({ type: ItemType.FOLDER, folderPath: folder.path });
+                    // Same payload as a folder dragged from the file explorer. Other drop targets read the folder
+                    // from it: the file explorer moves it, Bookmarks bookmarks it and terminal plugins paste its path.
+                    setDragManagerPayload({
+                        type: 'folder',
+                        file: folder,
+                        title: folder.name
+                    });
                 }
                 e.dataTransfer.setData(OBSIDIAN_FILE_MIME, path);
             }
@@ -726,7 +760,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                     }
                     return {
                         isValid: true,
-                        hasChildren: folder.children.some(child => child instanceof TFolder)
+                        hasChildren: hasSubfolders(folder, isExcludedFolderPath, showHiddenItems)
                     };
                 },
                 expand: () => {
@@ -743,7 +777,15 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                 }
             });
         },
-        [app, expansionDispatch, scheduleAutoExpand, settings.collapseOtherBranchesOnExpand, settings.showRootFolder]
+        [
+            app,
+            expansionDispatch,
+            isExcludedFolderPath,
+            scheduleAutoExpand,
+            settings.collapseOtherBranchesOnExpand,
+            settings.showRootFolder,
+            showHiddenItems
+        ]
     );
 
     /**
@@ -829,12 +871,6 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                 }
                 dragOverDropEffectRef.current = null;
                 clearAutoExpandTimer();
-                return;
-            }
-
-            if (dragOverElement.current === dropZone && dragOverDropEffectRef.current && e.dataTransfer) {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = dragOverDropEffectRef.current;
                 return;
             }
 
@@ -933,7 +969,10 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                         e.dataTransfer.dropEffect = 'none';
                         return;
                     }
-                    e.dataTransfer.dropEffect = isExternal ? 'copy' : 'move';
+                    // Re-evaluated on every dragover so pressing or releasing the copy modifier while hovering switches the effect
+                    e.dataTransfer.dropEffect = isExternal
+                        ? 'copy'
+                        : getVaultItemFolderDropEffect(e, hasDragManager(app) ? app.dragManager.draggable : null);
                     if (targetPath) {
                         maybeScheduleAutoExpand('folder', targetPath);
                     }
@@ -991,7 +1030,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             dragOverElement.current = dropZone;
             dragOverDropEffectRef.current = e.dataTransfer?.dropEffect ?? null;
         },
-        [clearAutoExpandTimer, internalDragSession, maybeScheduleAutoExpand]
+        [app, clearAutoExpandTimer, internalDragSession, maybeScheduleAutoExpand]
     );
 
     /**
@@ -1146,6 +1185,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             suppressClickUntilRef.current = Date.now() + SUPPRESS_CLICK_AFTER_DROP_MS;
             try {
                 let dropZone = dragOverElement.current;
+                const copyDraggedFiles = dragOverDropEffectRef.current === 'copy';
                 if (dropZone) {
                     dropZone.classList.remove('nn-drag-over');
                 }
@@ -1154,7 +1194,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
 
                 if (!dropZone && isHTMLElement(e.target)) {
                     const candidate = e.target.closest('[data-drop-zone]');
-                    dropZone = candidate instanceof HTMLElement ? candidate : null;
+                    dropZone = candidate?.instanceOf(HTMLElement) ? candidate : null;
                 }
 
                 const isShortcutDrag = Boolean(e.dataTransfer?.types?.includes(SHORTCUT_DRAG_MIME));
@@ -1290,11 +1330,15 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                     return;
                 }
 
-                // Extract file paths from drag event data for folder move
+                // Extract file paths from drag event data for folder move or copy
                 if (selectedPaths && selectedPaths.length > 0) {
-                    const filesToMove = getFilesFromPaths(selectedPaths);
-                    if (filesToMove.length > 0) {
-                        await moveFilesWithContext(filesToMove, targetFolder);
+                    const draggedFiles = getFilesFromPaths(selectedPaths);
+                    if (draggedFiles.length > 0) {
+                        if (copyDraggedFiles) {
+                            await fileSystemOps.copyFilesToFolder(draggedFiles, targetFolder);
+                        } else {
+                            await moveFilesWithContext(draggedFiles, targetFolder);
+                        }
                         return;
                     }
                 }
@@ -1309,7 +1353,11 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                 }
 
                 if (sourceItem instanceof TFile) {
-                    await moveFilesWithContext([sourceItem], targetFolder);
+                    if (copyDraggedFiles) {
+                        await fileSystemOps.copyFilesToFolder([sourceItem], targetFolder);
+                    } else {
+                        await moveFilesWithContext([sourceItem], targetFolder);
+                    }
                 } else if (sourceItem instanceof TFolder) {
                     if (targetFolder.path === sourceItem.path || targetFolder.path.startsWith(`${sourceItem.path}/`)) {
                         showNotice(strings.dragDrop.errors.cannotMoveIntoSelf, { variant: 'warning' });
@@ -1341,9 +1389,9 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
                     }
                 }
             } finally {
-                // Clean up drag state and payload after drop completes
+                // Clean up drag state and the navigator's payload after drop completes
                 clearDraggingElements();
-                setDragManagerPayload(null);
+                clearOwnedDragManagerPayload();
                 dragTypeRef.current = null;
                 internalDragSession.clearSession();
                 dragTagDisplayRef.current = null;
@@ -1363,7 +1411,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             internalDragSession,
             clearAutoExpandTimer,
             clearDraggingElements,
-            setDragManagerPayload,
+            clearOwnedDragManagerPayload,
             tagOperations,
             fileSystemOps
         ]
@@ -1381,7 +1429,7 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             if (!(target instanceof HTMLElement)) return;
 
             const dropZone = target.closest('[data-drop-zone]');
-            if (dropZone instanceof HTMLElement && dropZone === dragOverElement.current) {
+            if (dropZone?.instanceOf(HTMLElement) && dropZone === dragOverElement.current) {
                 // Only remove if we're actually leaving the drop zone, not just moving to a child
                 const relatedTarget = e.relatedTarget;
                 if (!(relatedTarget instanceof Node) || !dropZone.contains(relatedTarget)) {
@@ -1397,7 +1445,8 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
 
     /**
      * Cleans up drag state and visual feedback when drag ends
-     * Removes CSS classes and clears drag payload
+     * Removes CSS classes and clears the navigator's drag payload. Runs for every dragend and drop in the
+     * document, including drags that started elsewhere.
      */
     const handleDragEnd = useCallback(() => {
         springLoadedExpandCountRef.current = 0;
@@ -1409,14 +1458,14 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
         }
         dragOverDropEffectRef.current = null;
 
-        // Clean up drag state and payload when drag ends
-        setDragManagerPayload(null);
+        // Clean up drag state and the navigator's payload when drag ends
+        clearOwnedDragManagerPayload();
         clearAutoExpandTimer();
         dragTypeRef.current = null;
         internalDragSession.clearSession();
         dragTagDisplayRef.current = null;
         dragTagCanonicalRef.current = null;
-    }, [clearDraggingElements, clearAutoExpandTimer, internalDragSession, setDragManagerPayload]);
+    }, [clearDraggingElements, clearAutoExpandTimer, clearOwnedDragManagerPayload, internalDragSession]);
 
     /**
      * Attaches drag and drop event listeners to container element
@@ -1456,26 +1505,21 @@ export function useDragAndDrop(containerRef: React.RefObject<HTMLElement | null>
             ownerDocument.removeEventListener('dragend', handleDragEnd);
             ownerDocument.removeEventListener('drop', handleDragEnd);
             container.removeEventListener('click', handleClickCapture, true);
+        };
+    }, [containerRef, handleDragStart, handleDragOver, handleDragLeave, handleDrop, handleDragEnd, isMobile]);
 
-            // Clean up any lingering drag state on unmount
+    // Clears lingering drag state on unmount. It stays out of the listener effect above because that effect
+    // re-subscribes whenever a handler changes, for example on a selection change or a file rename, and
+    // tearing the drag down there would cancel a drag in progress. These dependencies stay stable for the
+    // hook's lifetime.
+    useEffect(() => {
+        return () => {
             clearDraggingElements();
-            setDragManagerPayload(null);
+            clearOwnedDragManagerPayload();
             clearAutoExpandTimer();
             dragTypeRef.current = null;
             internalDragSession.clearSession();
             dragOverDropEffectRef.current = null;
         };
-    }, [
-        containerRef,
-        handleDragStart,
-        handleDragOver,
-        handleDragLeave,
-        handleDrop,
-        handleDragEnd,
-        isMobile,
-        clearDraggingElements,
-        clearAutoExpandTimer,
-        internalDragSession,
-        setDragManagerPayload
-    ]);
+    }, [clearDraggingElements, clearOwnedDragManagerPayload, clearAutoExpandTimer, internalDragSession]);
 }

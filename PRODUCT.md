@@ -4,7 +4,7 @@ Picturefish Obsidian Navigator is a security-first workspace navigator for Obsid
 fast folder, tag, property, preview, keyboard, drag-and-drop, and mobile experience while adding safe workflows and
 local structure intelligence.
 
-## Status in 0.7.1
+## Status in 0.8.0
 
 Available:
 
@@ -59,7 +59,7 @@ Local, rule-based diagnostics will identify missing or inconsistent properties, 
 items, incomplete projects, tasks in archived contexts, duplicate candidates, and unsafe external resources. A finding
 never changes a file by itself.
 
-Version 0.7.1 covers note types, YAML errors, required fields, review dates, evidence, entry points, old inbox notes,
+Version 0.8.0 covers note types, YAML errors, required fields, review dates, evidence, entry points, old inbox notes,
 and link candidates. The other diagnostics are planned.
 
 ### Working modes
@@ -81,11 +81,11 @@ In place:
 - no secret storage;
 - no automatic remote AI;
 - icon packs disabled by default;
-- release check and external feature images disabled by default (after version 0.7.1; existing installations keep their
+- release check and external feature images disabled by default (since version 0.8.0; existing installations keep their
   stored choice);
 - release artifacts built and attested by GitHub Actions.
 
-Targets that 0.7.1 does not meet yet:
+Targets that 0.8.0 does not meet yet:
 
 - no external request in the default configuration. The welcome dialog still loads a YouTube thumbnail on first launch;
   see section 11 of the [README](README.md#11-network-and-diagnostics-disclosure);
@@ -112,7 +112,7 @@ The runtime namespace separates the runtime name, plugin and view IDs, command p
 names, drag payloads, browser events, API path, and release URLs. A Picturefish root class and separate Style Settings
 ID are present, but inherited `nn-*` CSS remains a known coexistence boundary. See
 [docs/m1-runtime-namespacing.md](docs/m1-runtime-namespacing.md). The latest packaged GitHub release is 0.2.3; newer
-versions up to 0.7.1 are built from source.
+versions up to 0.8.0 are built from source.
 
 ## Delivery sequence
 

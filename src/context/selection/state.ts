@@ -273,6 +273,15 @@ export function resolvePrimarySelectedFile(app: App, selectionState: Pick<Select
     return getFirstSelectedFile(selectionState.selectedFiles, app);
 }
 
+/**
+ * True while a folder, tag or property change waits for the list pane to select the first file it
+ * shows (`autoSelectFirstFile`). The list pane resolves it in its next effect pass: it selects that
+ * file, or clears the flag when the list is empty.
+ */
+export function isListAutoSelectPending(state: Pick<SelectionState, 'isFolderChangeWithAutoSelect' | 'selectedFile'>): boolean {
+    return state.isFolderChangeWithAutoSelect && state.selectedFile === null;
+}
+
 export function selectionReducer(state: SelectionState, action: SelectionAction, app?: App): SelectionState {
     switch (action.type) {
         case 'SET_SELECTED_FOLDER':
@@ -283,7 +292,8 @@ export function selectionReducer(state: SelectionState, action: SelectionAction,
                 selectedProperty: null,
                 selectedFile: action.autoSelectedFile ?? null,
                 isRevealOperation: false,
-                isFolderChangeWithAutoSelect: action.autoSelectedFile !== undefined && action.autoSelectedFile !== null,
+                isFolderChangeWithAutoSelect:
+                    action.autoSelectFirstFile === true || (action.autoSelectedFile !== undefined && action.autoSelectedFile !== null),
                 isKeyboardNavigation: false,
                 isFolderNavigation: true,
                 revealSource: action.source ?? null,
@@ -299,7 +309,8 @@ export function selectionReducer(state: SelectionState, action: SelectionAction,
                 selectedProperty: null,
                 selectedFile: action.autoSelectedFile ?? null,
                 isRevealOperation: false,
-                isFolderChangeWithAutoSelect: action.autoSelectedFile !== undefined && action.autoSelectedFile !== null,
+                isFolderChangeWithAutoSelect:
+                    action.autoSelectFirstFile === true || (action.autoSelectedFile !== undefined && action.autoSelectedFile !== null),
                 isKeyboardNavigation: false,
                 isFolderNavigation: true,
                 revealSource: action.source ?? null,
@@ -315,7 +326,8 @@ export function selectionReducer(state: SelectionState, action: SelectionAction,
                 selectedProperty: normalizeSelectedPropertyNodeId(action.nodeId),
                 selectedFile: action.autoSelectedFile ?? null,
                 isRevealOperation: false,
-                isFolderChangeWithAutoSelect: action.autoSelectedFile !== undefined && action.autoSelectedFile !== null,
+                isFolderChangeWithAutoSelect:
+                    action.autoSelectFirstFile === true || (action.autoSelectedFile !== undefined && action.autoSelectedFile !== null),
                 isKeyboardNavigation: false,
                 isFolderNavigation: true,
                 revealSource: action.source ?? null,
@@ -700,23 +712,6 @@ export function selectionReducer(state: SelectionState, action: SelectionAction,
                 ...state,
                 selectedFile: action.file
             };
-
-        case 'TOGGLE_WITH_CURSOR': {
-            const selectedFiles = new Set(state.selectedFiles);
-            if (selectedFiles.has(action.file.path)) {
-                selectedFiles.delete(action.file.path);
-            } else {
-                selectedFiles.add(action.file.path);
-            }
-
-            return {
-                ...state,
-                selectedFiles,
-                selectedFile: action.file,
-                anchorIndex: action.anchorIndex !== undefined ? action.anchorIndex : state.anchorIndex,
-                lastMovementDirection: null
-            };
-        }
 
         case 'SET_KEYBOARD_NAVIGATION':
             return {

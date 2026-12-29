@@ -15,4 +15,4 @@ Vor Produktentscheidungen diesen Einstieg und die dort verlinkten Festlegungen l
 - Vorlagen bleiben Dateien im Vault. Neue vorlagenbasierte Notizen erst nach lokaler Vorschau und Bestätigung erstellen.
 - UI-Änderungen brauchen ein freigegebenes Mockup. Für den aktuellen Übernahmestand ist das Mockup vom 04.10.2026 freigegeben.
 
-Technische Grenzen des aktuellen Ports: [Upstream-Integration 3.4.3](docs/upstream-3.4.3-integration.md).
+Technische Grenzen des aktuellen Ports: [Upstream-Integration 3.6.2](docs/upstream-3.6.2-integration.md), davor [3.4.3](docs/upstream-3.4.3-integration.md).

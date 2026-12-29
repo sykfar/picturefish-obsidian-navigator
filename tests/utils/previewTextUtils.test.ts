@@ -21,6 +21,7 @@ import { DEFAULT_SETTINGS } from '../../src/settings/defaultSettings';
 import type { NotebookNavigatorSettings } from '../../src/settings/types';
 
 vi.mock('obsidian', () => ({
+    getLanguage: () => 'en',
     Platform: { isMobile: false }
 }));
 

@@ -46,7 +46,6 @@ export const STRINGS_JA = {
         restoreDefault: 'デフォルトに戻す', // Button text for restoring values to defaults (English: Restore default)
         submit: '送信', // Button text for submitting forms and dialogs (English: Submit)
         save: '保存', // Button text for saving settings and dialogs (English: Save)
-        configure: '設定', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'ライトモード', // Label for light theme mode (English: Light mode)
         darkMode: 'ダークモード', // Label for dark theme mode (English: Dark mode)
         noSelection: '選択なし', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -74,6 +73,14 @@ export const STRINGS_JA = {
         manualSortHint: 'ドラッグして並べ替えます。並び順は数値インデックス値としてプロパティ「{property}」に保存されます。',
         manualSortNonMarkdownHint: 'Markdown 以外のファイルは下部に表示され、並べ替えできません。',
         unsortedSection: '未ソート',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} 枚のスライド',
+            slideCountOne: '1 枚のスライド',
+            theme: 'テーマ',
+            slides: 'スライド',
+            size: 'サイズ'
+        },
         propertyGroupNoValue: 'なし',
         manualSortDone: '完了',
         manualSortMultipleWriteFailure: '{count} 件のファイルが失敗しました。最初: {path}: {message}'
@@ -95,8 +102,9 @@ export const STRINGS_JA = {
         reorderRootFoldersTitle: 'ナビゲーションを並べ替え',
         reorderRootFoldersHint: '矢印またはドラッグで並べ替え',
         vaultRootLabel: '保管庫',
-        resetRootToAlpha: 'アルファベット順にリセット',
-        resetRootToFrequency: '頻度順にリセット',
+        resetAllFolders: 'すべてのフォルダをリセット',
+        resetAllTags: 'すべてのタグをリセット',
+        resetAllProperties: 'すべてのプロパティをリセット',
         pinShortcuts: 'ショートカットを固定',
         pinShortcutsAndRecentFiles: 'ショートカットと最近のファイルを固定',
         unpinShortcuts: 'ショートカットの固定を解除',
@@ -158,7 +166,15 @@ export const STRINGS_JA = {
         remove: 'ショートカットから削除',
         removeAll: 'すべてのショートカットを削除',
         removeAllConfirm: 'すべてのショートカットを削除しますか？',
-        folderNotesPinned: 'フォルダノート {count} 件をピン留めしました'
+        folderNotesPinned: 'フォルダノート {count} 件をピン留めしました',
+        addPeriodicNote: '定期ノートを追加',
+        periodicNotes: {
+            day: 'デイリーノート',
+            week: 'ウィークリーノート',
+            month: 'マンスリーノート',
+            quarter: '四半期ノート',
+            year: '年次ノート'
+        }
     },
 
     // Pane header
@@ -255,10 +271,12 @@ export const STRINGS_JA = {
                     items: [
                         '`.key` `key` で始まるプロパティキーを持つノートを含める。',
                         '`.key=value` プロパティ値に `value` を含むノートを含める。',
+                        '`.key=null` プロパティ `key` があり値が空のノートを含める。`.key="null"` はテキスト `null` を検索する。',
                         '`."Reading Status"` 空白を含むプロパティキーを持つノートを含める。',
                         '`."Reading Status"="In Progress"` 空白を含むキーと値はダブルクォートで囲む必要があります。',
                         '`-.key` `key` で始まるプロパティキーを持つノートを除外する。',
                         '`-.key=value` プロパティ値に `value` を含むノートを除外する。',
+                        '`-.key=null` プロパティ `key` があり値が空のノートを除外する。',
                         'Cmd/Ctrl+クリックでプロパティをANDで追加。Cmd/Ctrl+Shift+クリックでORで追加。'
                     ]
                 },
@@ -426,6 +444,7 @@ export const STRINGS_JA = {
         },
         copy: {
             title: 'コピー',
+            name: '名前',
             noteLink: 'ノートリンク',
             fileLink: 'ファイルリンク',
             noteLinkAsFootnote: '脚注としてノートリンク',
@@ -543,8 +562,59 @@ export const STRINGS_JA = {
             moveSourcesToTrash: '結合後に元のノートをゴミ箱に移動',
             mergeButton: '結合'
         },
-        navRainbowSection: {
-            title: (section: string) => `レインボーカラー: ${section}`
+        navRainbowThemes: {
+            title: 'レインボーテーマ',
+            builtInHeading: '内蔵テーマ',
+            customHeading: 'カスタムテーマ',
+            noCustomThemes: '内蔵テーマを複製するか、新しいテーマを作成してください。',
+            newTheme: '新しいテーマ',
+            defaultName: 'カスタムテーマ',
+            copyName: (name: string) => `${name} のコピー`,
+            duplicate: '複製',
+            edit: '編集',
+            deleteTitle: 'レインボーテーマを削除',
+            deleteMessage: (name: string) => `「${name}」を削除しますか？このテーマを使用しているセクションは「なし」に設定されます。`,
+            builtInNames: {
+                rainbow: 'レインボー',
+                'color-cycle': 'カラーサイクル',
+                pastel: 'パステル',
+                fire: 'ファイア',
+                ice: 'アイス',
+                ocean: 'オーシャン',
+                forest: 'フォレスト',
+                sunset: 'サンセット',
+                '70s': '70年代',
+                '80s': '80年代'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: '新しいレインボーテーマ',
+            editTitle: 'レインボーテーマを編集',
+            name: '名前',
+            transitionStyle: {
+                name: 'トランジションスタイル',
+                desc: '色と色の間で使用される補間。',
+                options: {
+                    hue: '色相',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: '色相間で一貫した明るさ',
+                desc: '色相の遷移中に各色の間で明るさを補間します。'
+            },
+            separateDarkColors: {
+                name: 'ライトモードとダークモードの色を分離',
+                desc: 'ライトモードとダークモードで異なる色を使用します。'
+            },
+            colors: '色',
+            addColor: '色を追加',
+            removeColor: '色を削除',
+            reverseColors: '色の順序を反転',
+            colorStop: (index: number) => `カラー ${index}`,
+            position: '位置',
+            preview: 'プレビュー',
+            previewItem: (index: number) => `フォルダ ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'アイコンを検索...',
@@ -890,6 +960,7 @@ export const STRINGS_JA = {
             folderNoteConversionSuccess: '「{name}」内のフォルダノートにファイルを変換しました',
             folderMoved: 'フォルダ「{name}」を移動しました',
             deepLinkCopied: 'Obsidian URL をクリップボードにコピーしました',
+            nameCopied: '名前をクリップボードにコピーしました',
             pathCopied: 'パスをクリップボードにコピーしました',
             relativePathCopied: '相対パスをクリップボードにコピーしました',
             linkCopied: 'リンクをクリップボードにコピーしました',
@@ -933,6 +1004,7 @@ export const STRINGS_JA = {
             cannotMoveIntoSelf: 'フォルダを自分自身またはそのサブフォルダに移動することはできません。',
             itemAlreadyExists: 'この場所に「{name}」という名前の項目がすでに存在します。',
             failedToMove: '移動に失敗しました：{error}',
+            failedToCopy: '「{name}」のコピーに失敗しました：{error}',
             failedToAddTag: 'タグ「{tag}」の追加に失敗しました',
             failedToSetProperty: 'プロパティの更新に失敗しました: {error}',
             failedToClearTags: 'タグのクリアに失敗しました',
@@ -945,7 +1017,9 @@ export const STRINGS_JA = {
             filesAlreadyHaveProperty: '{count}個のファイルにはすでにこのプロパティがあります',
             noTagsToClear: 'クリアするタグがありません',
             fileImported: '1個のファイルをインポートしました',
-            filesImported: '{count}個のファイルをインポートしました'
+            filesImported: '{count}個のファイルをインポートしました',
+            fileCopied: '1個のファイルをコピーしました',
+            filesCopied: '{count}個のファイルをコピーしました'
         }
     },
 
@@ -968,6 +1042,9 @@ export const STRINGS_JA = {
         openMonthlyNote: 'マンスリーノートを開く',
         openQuarterlyNote: '四半期ノートを開く',
         openYearlyNote: '年次ノートを開く',
+        openNextPeriodicNote: '次の定期ノートを開く',
+        openPreviousPeriodicNote: '前の定期ノートを開く',
+        openParentPeriodicNote: '上位の定期ノートを開く',
         revealFile: 'ファイルを表示', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: '検索', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: '保管庫全体を検索', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1068,8 +1145,6 @@ export const STRINGS_JA = {
             exportFailed: 'メタデータレポートのエクスポートに失敗しました'
         },
         index: {
-            label: '一般設定',
-            description: 'リリースノート、サポート、保管庫プロファイル、ファイルタイプ、プロパティキー。',
             groups: {
                 about: 'このプラグインについて'
             }
@@ -1087,11 +1162,13 @@ export const STRINGS_JA = {
             },
             appearanceAndBehavior: {
                 label: '外観と動作',
-                description: '動作、キーボード操作、マウスボタン、外観、書式。',
+                description: '動作、キーボード操作、マウスボタン、デュアルペイン、外観、書式。',
                 groups: {
                     startup: '起動',
                     keyboardNavigation: 'キーボード操作',
+                    multiSelection: '複数選択',
                     mouseButtons: 'マウスボタン',
+                    dualPane: 'デュアルペイン',
                     desktopAppearance: 'デスクトップの外観',
                     mobileAppearance: 'モバイルの外観',
                     appearance: '外観',
@@ -1196,7 +1273,8 @@ export const STRINGS_JA = {
                 description: '診断、メタデータのクリーンアップ、インポート/エクスポート、リセット。',
                 groups: {
                     maintenance: 'メンテナンス',
-                    resetSettings: '設定をリセット'
+                    resetSettings: '設定をリセット',
+                    thirdPartyLicenses: 'サードパーティライセンス'
                 }
             }
         },
@@ -1341,7 +1419,7 @@ export const STRINGS_JA = {
             },
             defaultGrouping: {
                 name: 'デフォルトのグループ化',
-                desc: 'グループ化しない場合、並べ替えたリストはグループに分けずそのまま表示されます。**ヘッダー**は並び順を変えずに、そのリストに見出しを付けます。カスタムはフロントマターで定義されたヘッダーを表示し、日付は日付ヘッダーを挿入します。**グループ**はリストを並べ替えます。フォルダとプロパティのグループは独自に並び、各グループ内のノートは並び順に従います。',
+                desc: 'グループ化しない場合、並べ替えたリストはグループに分けずそのまま表示されます。**ヘッダー**は並び順を変えずに、そのリストに見出しを付けます。カスタムはフロントマターで定義されたヘッダーを表示し、日付は日付ヘッダーを挿入します。**グループ**はリストを並べ替えます。フォルダ、ファイルタイプ、プロパティのグループは独自に並び、各グループ内のノートは並び順に従います。',
                 families: {
                     headers: 'ヘッダー',
                     groups: 'グループ'
@@ -1350,7 +1428,8 @@ export const STRINGS_JA = {
                     none: 'グループ化しない',
                     custom: 'カスタム',
                     date: '日付',
-                    folder: 'フォルダ'
+                    folder: 'フォルダ',
+                    'file-type': 'ファイルタイプ'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1550,6 +1629,10 @@ export const STRINGS_JA = {
                 name: '新しいノートを新しいタブで開く',
                 desc: '有効にすると、「新しいノートを作成」コマンドでノートが新しいタブに開きます。無効にすると、ノートは現在のタブに置き換わります。'
             },
+            inlineRename: {
+                name: 'インラインで名前を変更',
+                desc: '無効にすると、ファイル、フォルダ、タグ、プロパティキーの名前を変更するときにダイアログが開きます。'
+            },
             autoRevealActiveNote: {
                 name: 'アクティブなノートを自動表示',
                 desc: 'クイックスイッチャー、リンク、検索から開いたときに自動的にノートを表示します。'
@@ -1574,10 +1657,6 @@ export const STRINGS_JA = {
             autoSelectFirstNote: {
                 name: '最初のノートを自動選択',
                 desc: 'フォルダ、タグ、またはプロパティを切り替えた際に自動的に最初のノートを開きます。'
-            },
-            disableShortcutAutoScroll: {
-                name: 'ショートカットの自動スクロールを無効化',
-                desc: 'ショートカット内の項目をクリックしてもナビゲーションペインをスクロールしません。'
             },
             expandOnSelection: {
                 name: '選択時に展開',
@@ -1665,7 +1744,6 @@ export const STRINGS_JA = {
             calendarLocale: {
                 name: 'ロケール',
                 desc: 'カレンダーの日付形式、週番号、週の開始曜日を制御します。',
-                weekPathMismatchWarning: '表示されるカレンダーとウィークリーノートのパスで、週の開始曜日または週番号が異なります。',
                 options: {
                     systemDefault: 'デフォルト'
                 }
@@ -1779,7 +1857,9 @@ export const STRINGS_JA = {
                 momentLinkText: 'Moment 日付フォーマット',
                 momentDescSuffix:
                     'を使用してパスを指定。サブフォルダ名は角括弧で囲みます（例：[Work]/YYYY）。テンプレートアイコンをクリックしてテンプレートを設定。 テンプレートフォルダの場所はファイル操作とテンプレート > テンプレートで設定してください。',
-                example: '現在の構文: {path}'
+                example: '現在の構文: {path}',
+                weekYearWarning:
+                    '"gggg" と "GGGG" は週の年であるため、年末年始の日付に誤った年が付くことがあります。"YYYY" を使用してください。'
             },
             templateEngine: {
                 name: 'テンプレートエンジン',
@@ -1822,11 +1902,18 @@ export const STRINGS_JA = {
             },
             calendarWeeklyNotePattern: {
                 name: 'ウィークリーノート',
-                parsingError: 'パターンは完全な週（週年、週番号）としてフォーマットされ、再度パースできる必要があります。',
-                weekPathMismatchWarning:
-                    'ウィークリーノートのパスは定期ノートのロケールを使用します。一致するロケールを使用するか、月曜日から始まる週には "GGGG" と "WW" を使用してください。',
+                parsingError:
+                    'パターンは完全な週（年と週番号、または "YYYY"・月・日）としてフォーマットされ、再度パースできる必要があります。',
+                dailyNotePathError:
+                    'このパターンはデイリーノートのパターンと同じパスを作成します。ウィークリーノートには別のパターンを使用してください。',
+                isoWeeksWarning:
+                    'ウィークリーノートは ISO 週（"W" または "G"）を使用するため、カレンダーは週を月曜日から始め、ISO 週番号を表示します。ロケールに従う週には "gggg" と "ww" を使用してください。',
+                calendarYearWarning:
+                    'ウィークリーノートは "YYYY" から年を取得するため、12 月に始まる第 1 週には前年が付きます。"GGGG" と "WW"、または "gggg" と "ww" を使用してください。',
                 mixedWeekTokensWarning:
-                    'このパターンは月曜日基準の週トークン（"W" または "G"）とロケール基準の週トークン（"w" または "g"）を混在させています。一貫して 1 つのセットを使用してください。月曜日から始まる週には "GGGG" と "WW"、ウィークリーノートが選択したロケールに従う場合は "gggg" と "ww" を使用してください。'
+                    'ウィークリーノートで ISO 週トークン（"W" または "G"）とロケール週トークン（"w" または "g"）が混在しています。ISO 週には "GGGG" と "WW"、ロケールに従う週には "gggg" と "ww" を使用してください。',
+                weekPathMismatchWarning:
+                    'カレンダーのロケールと定期ノートのロケールで週の開始日または週番号が異なるため、ウィークリーノートのパスがカレンダーの週と一致しません。両方を同じロケールに設定するか、ISO 週には "GGGG" と "WW" を使用してください。'
             },
             calendarMonthlyNotePattern: {
                 name: 'マンスリーノート',
@@ -1898,7 +1985,10 @@ export const STRINGS_JA = {
                     downloadButtonText: 'ダウンロード',
                     copyNotice: '設定がクリップボードにコピーされました。',
                     downloadNotice: '設定がエクスポートされました。',
-                    downloadError: '設定のダウンロードに失敗しました: {message}'
+                    downloadError: '設定のダウンロードに失敗しました: {message}',
+                    saveButtonText: '保管庫に保存',
+                    saveNotice: '設定を {path} に保存しました。',
+                    saveError: '設定の保存に失敗しました: {message}'
                 }
             },
             resetAllSettings: {
@@ -1918,6 +2008,10 @@ export const STRINGS_JA = {
                     cmdCtrl: 'Cmd/Ctrl クリック',
                     optionAlt: 'Option/Alt クリック'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: '複数選択時にファイルを開く',
+                desc: '無効にすると、複数のファイルを選択してもファイルは開きません。'
             },
             enterToOpenFiles: {
                 name: 'Enterキーでファイルを開く',
@@ -2040,7 +2134,7 @@ export const STRINGS_JA = {
             },
             showFileTags: {
                 name: 'ファイルタグを表示',
-                desc: 'ファイル項目にクリック可能なタグを表示します。'
+                desc: 'ファイル項目にタグを表示します。'
             },
             showFullTagPaths: {
                 name: '完全なタグパスを表示',
@@ -2057,6 +2151,10 @@ export const STRINGS_JA = {
             showFileTagsInCompactMode: {
                 name: 'コンパクトモードでファイルタグを表示',
                 desc: '日付、プレビュー、画像が非表示のときにタグを表示します。'
+            },
+            selectTagsOnClick: {
+                name: 'クリックでタグを選択',
+                desc: 'タグピルをクリックすると、ナビゲーションペインでタグを選択します。'
             },
             showFileProperties: {
                 name: 'ファイルプロパティを表示',
@@ -2134,13 +2232,17 @@ export const STRINGS_JA = {
                 name: 'プロパティを別の行に表示',
                 desc: '各プロパティを個別の行に表示します。'
             },
-            linkPropertyPillsToNotes: {
-                name: 'プロパティピルをノートにリンク',
-                desc: 'プロパティピルをクリックしてリンク先のノートを開きます。'
+            selectPropertiesOnClick: {
+                name: 'クリックでプロパティを選択',
+                desc: 'プロパティピルをクリックすると、ナビゲーションペインでプロパティを選択します。'
             },
-            linkPropertyPillsToUrls: {
-                name: 'プロパティピルをURLにリンク',
-                desc: 'プロパティピルをクリックしてリンク先のURLを開きます。'
+            openLinkedNotesOnClick: {
+                name: 'クリックでリンク先のノートを開く',
+                desc: 'ノートへのリンクを含むプロパティピルをクリックすると、リンク先のノートを開きます。'
+            },
+            openUrlsOnClick: {
+                name: 'クリックでURLを開く',
+                desc: 'URLを含むプロパティピルをクリックすると、そのURLを開きます。'
             },
             dateFormat: {
                 name: '日付形式',
@@ -2315,78 +2417,45 @@ export const STRINGS_JA = {
                     backgroundColor: '背景色'
                 }
             },
-            navRainbowFirstColor: {
-                name: '最初の色',
-                desc: 'レインボーグラデーションの最初の色。'
+            navRainbowIntensity: {
+                name: '色の強さ（保管庫プロファイル）',
+                desc: '背景色ではレインボーカラーの不透明度を設定します。テキストカラーではテキストカラーに混ぜるレインボーカラーの量を設定します。'
             },
-            navRainbowLastColor: {
-                name: '最後の色',
-                desc: 'レインボーグラデーションの最後の色。'
+            navRainbowShortcuts: {
+                name: 'ショートカット',
+                desc: '選択したレインボーテーマでショートカットに色を付けます。'
             },
-            navRainbowTransitionStyle: {
-                name: 'トランジションスタイル',
-                desc: '最初の色と最後の色の間で使用される補間。',
-                options: {
-                    hue: '色相',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: '最近の項目',
+                desc: '選択したレインボーテーマで最近の項目に色を付けます。'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'ショートカットに適用',
-                desc: 'レインボーカラーをショートカットに適用します。'
+            navRainbowFolders: {
+                name: 'フォルダ',
+                desc: '選択したレインボーテーマでフォルダに色を付けます。'
             },
-            navRainbowApplyToRecentItems: {
-                name: '最近の項目に適用',
-                desc: 'レインボーカラーを最近の項目に適用します。'
+            navRainbowFolderScope: 'フォルダ範囲',
+            navRainbowTags: {
+                name: 'タグ',
+                desc: '選択したレインボーテーマでタグに色を付けます。'
             },
-            navRainbowApplyToFolders: {
-                name: 'フォルダに適用',
-                desc: 'レインボーカラーをフォルダに適用します。'
+            navRainbowTagScope: 'タグ範囲',
+            navRainbowProperties: {
+                name: 'プロパティ',
+                desc: '選択したレインボーテーマでプロパティに色を付けます。'
             },
-            navRainbowFolderScope: {
-                name: 'フォルダ範囲',
-                desc: 'カラー割り当てを開始するフォルダレベルを選択します。',
-                options: {
-                    root: 'ルートレベル',
-                    child: '子レベル',
-                    all: 'すべてのレベル'
-                }
+            navRainbowPropertyScope: 'プロパティ範囲',
+            navRainbowScopeOptions: {
+                root: 'ルートレベル',
+                child: '子レベル',
+                all: 'すべてのレベル'
             },
-            navRainbowApplyToTags: {
-                name: 'タグに適用',
-                desc: 'レインボーカラーをタグに適用します。'
-            },
-            navRainbowTagScope: {
-                name: 'タグ範囲',
-                desc: 'カラー割り当てを開始するタグレベルを選択します。',
-                options: {
-                    root: 'ルートレベル',
-                    child: '子レベル',
-                    all: 'すべてのレベル'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'プロパティに適用',
-                desc: 'レインボーカラーをプロパティに適用します。'
-            },
-            navRainbowConsistentBrightness: {
-                name: '色相間で一貫した明るさ', // (English: Consistent brightness across hues)
-                desc: '色相の遷移中に開始色と終了色の間で明るさを補間します。' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'ライトモードとダークモードの色を分離', // (English: Separate light and dark mode colors)
-                desc: 'ライトモードとダークモードで異なるレインボーカラーを使用します。' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'なし',
+            navRainbowThemes: {
+                name: 'レインボーテーマ',
+                desc: 'カスタムレインボーテーマを作成、編集、削除します。',
+                buttonText: 'テーマを管理'
             },
             navRainbowCopyLightToDark: 'ライトモードの色をダークモードにコピー', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'プロパティ範囲',
-                desc: 'カラー割り当てを開始するプロパティレベルを選択します。',
-                options: {
-                    root: 'ルートレベル',
-                    child: '子レベル',
-                    all: 'すべてのレベル'
-                }
-            },
             collapseItems: {
                 name: '項目を折りたたむ',
                 desc: '展開/折りたたみボタンが影響する項目を選択します。',
@@ -2438,6 +2507,14 @@ export const STRINGS_JA = {
             showTags: {
                 name: 'タグを表示',
                 desc: 'ナビゲーターにタグセクションを表示します。'
+            },
+            tagSource: {
+                name: 'タグのソース',
+                desc: 'フロントマターのみの場合、ノート本文のタグは非表示になり、タグの名前変更や削除でも変更されません。',
+                options: {
+                    all: 'フロントマターとノート本文',
+                    frontmatter: 'フロントマターのみ'
+                }
             },
             showTagIcons: {
                 name: 'タグアイコンを表示',
@@ -2524,7 +2601,7 @@ export const STRINGS_JA = {
             },
             folderNoteType: {
                 name: 'デフォルトのフォルダノート形式',
-                desc: 'コンテキストメニューで作成されるフォルダノートの形式です。',
+                desc: 'コンテキストメニューで作成されるフォルダノートの形式です。フォルダに複数の形式のフォルダノートがある場合はこの形式が優先されます。',
                 options: {
                     ask: '作成時に確認',
                     markdown: 'Markdown',
@@ -2626,6 +2703,11 @@ export const STRINGS_JA = {
                 desc: 'フロントマターフィールドのカンマ区切りリスト。最初の空でない値を使用。ファイル名にフォールバック。',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'ノート名の形式',
+                desc: 'フロントマターの名前を持つノートに表示される名前。{{name}} はフロントマターの名前、{{filename}} はファイル名、{{date}} または {{date:FORMAT}} はデイリーノートの日付です。形式に {{date}} が含まれる場合、デイリーノート以外のノートにはフロントマターの名前だけが表示されます。',
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: 'アイコンフィールド',
                 desc: 'ファイルアイコン用のフロントマターフィールド。空のままにすると設定に保存されたアイコンを使用。',
@@ -2673,11 +2755,6 @@ export const STRINGS_JA = {
                 desc: 'Notebook Navigatorを愛用していただいている場合は、継続的な開発をサポートすることをご検討ください。',
                 buttonText: '❤️ スポンサーになる',
                 coffeeButton: '☕️ コーヒーをおごる'
-            },
-            otherPlugins: {
-                name: 'ほかのプラグインも見る',
-                betterPaste: '貼り付けたテキスト、リンク、画像を整える',
-                pixelPerfectImage: '正確な画像リサイズなど'
             },
             checkForNewVersionOnStart: {
                 name: '起動時に新しいバージョンを確認',

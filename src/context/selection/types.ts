@@ -60,6 +60,8 @@ export type SelectionAction =
           type: 'SET_SELECTED_FOLDER';
           folder: TFolder | null;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -68,6 +70,8 @@ export type SelectionAction =
           type: 'SET_SELECTED_TAG';
           tag: string | null;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -76,6 +80,8 @@ export type SelectionAction =
           type: 'SET_SELECTED_PROPERTY';
           nodeId: PropertySelectionNodeId;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -113,7 +119,6 @@ export type SelectionAction =
     | { type: 'SET_ANCHOR_INDEX'; index: number | null }
     | { type: 'SET_MOVEMENT_DIRECTION'; direction: 'up' | 'down' | null }
     | { type: 'UPDATE_CURRENT_FILE'; file: TFile }
-    | { type: 'TOGGLE_WITH_CURSOR'; file: TFile; anchorIndex?: number }
     | { type: 'SET_KEYBOARD_NAVIGATION'; isKeyboardNavigation: boolean }
     | { type: 'SET_FOLDER_CHANGE_WITH_AUTO_SELECT'; isFolderChangeWithAutoSelect: boolean }
     | { type: 'UPDATE_FILE_PATH'; oldPath: string; newPath: string }

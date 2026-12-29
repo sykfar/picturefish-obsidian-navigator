@@ -32,7 +32,7 @@ export function isSettingSyncMode(value: unknown): value is SettingSyncMode {
 
 export type DeleteAttachmentsSetting = 'ask' | 'always' | 'never';
 
-export function isDeleteAttachmentsSetting(value: unknown): value is DeleteAttachmentsSetting {
+function isDeleteAttachmentsSetting(value: unknown): value is DeleteAttachmentsSetting {
     return value === 'ask' || value === 'always' || value === 'never';
 }
 
@@ -42,7 +42,7 @@ export function resolveDeleteAttachmentsSetting(value: unknown, fallback: Delete
 
 export type MoveFileConflictsSetting = 'ask' | 'rename';
 
-export function isMoveFileConflictsSetting(value: unknown): value is MoveFileConflictsSetting {
+function isMoveFileConflictsSetting(value: unknown): value is MoveFileConflictsSetting {
     return value === 'ask' || value === 'rename';
 }
 
@@ -109,6 +109,7 @@ export const SYNC_MODE_SETTING_IDS = [
     'calendarPlacement',
     'calendarLeftPlacement',
     'calendarWeeksToShow',
+    'defaultListMode',
     'compactItemHeight',
     'compactItemHeightScaleText',
     'featureImageSize',
@@ -224,12 +225,18 @@ export function isTagSortOrder(value: string): value is TagSortOrder {
     return value === 'alpha-asc' || value === 'alpha-desc' || value === 'frequency-asc' || value === 'frequency-desc';
 }
 
+/**
+ * Where note tags come from: `all` reads frontmatter tags and inline #tags in the note body, `frontmatter` reads only
+ * frontmatter tags. The tag cache, the tag tree and the tag operations follow it.
+ */
+export type TagSourceSetting = 'all' | 'frontmatter';
+
+export function isTagSourceSetting(value: unknown): value is TagSourceSetting {
+    return value === 'all' || value === 'frontmatter';
+}
+
 /** Scope of items that button actions affect */
 export type ItemScope = 'all' | 'folders-only' | 'tags-only' | 'properties-only';
-
-export function isItemScope(value: unknown): value is ItemScope {
-    return value === 'all' || value === 'folders-only' || value === 'tags-only' || value === 'properties-only';
-}
 
 export type NavRainbowColorMode = 'none' | 'foreground' | 'background';
 
@@ -249,19 +256,37 @@ export function isNavRainbowTransitionStyle(value: unknown): value is NavRainbow
     return value === 'hue' || value === 'rgb';
 }
 
-export interface NavRainbowSectionSettings {
-    enabled: boolean;
-    firstColor: string;
-    lastColor: string;
-    darkFirstColor: string;
-    darkLastColor: string;
+export interface NavRainbowColorStop {
+    color: string;
+    /** Percent along the gradient, 0-100. */
+    position: number;
+}
+
+export interface NavRainbowTheme {
+    id: string;
+    name: string;
+    /** Light mode stops, also used in dark mode when `separateDarkStops` is off. Sorted by position, at least two. */
+    stops: NavRainbowColorStop[];
+    /** Dark mode stops, used only when `separateDarkStops` is on. Sorted by position, at least two. */
+    darkStops: NavRainbowColorStop[];
+    separateDarkStops: boolean;
     transitionStyle: NavRainbowTransitionStyle;
+    /** Keeps brightness interpolating evenly between stops; applies only to `hue` transitions. */
+    consistentBrightness: boolean;
+}
+
+/** Section theme value that turns rainbow colors off for the section. */
+export const NAV_RAINBOW_NO_THEME = 'none';
+
+export interface NavRainbowSectionSettings {
+    /** A built-in or custom theme id, or `NAV_RAINBOW_NO_THEME`. */
+    theme: string;
 }
 
 export interface NavRainbowSettings {
     mode: NavRainbowColorMode;
-    balanceHueLuminance: boolean;
-    separateThemeColors: boolean;
+    /** 0-100: background opacity in background mode, share of rainbow color mixed into the text color in text mode. */
+    intensity: number;
     shortcuts: NavRainbowSectionSettings;
     recent: NavRainbowSectionSettings;
     folders: NavRainbowSectionSettings & { scope: NavRainbowScope };
@@ -269,12 +294,10 @@ export interface NavRainbowSettings {
     properties: NavRainbowSectionSettings & { scope: NavRainbowScope };
 }
 
+export type NavRainbowSectionId = 'shortcuts' | 'recent' | 'folders' | 'tags' | 'properties';
+
 /** Modifier key used for multi-select operations */
 export type MultiSelectModifier = 'cmdCtrl' | 'optionAlt';
-
-export function isMultiSelectModifier(value: unknown): value is MultiSelectModifier {
-    return value === 'cmdCtrl' || value === 'optionAlt';
-}
 
 /** Workspace context used when opening a file in a new leaf. */
 export type FileOpenContext = 'tab' | 'split' | 'window';
@@ -334,16 +357,8 @@ export function isVaultTitleOption(value: unknown): value is VaultTitleOption {
 /** Display options for list pane title */
 export type ListPaneTitleOption = 'header' | 'list' | 'hidden';
 
-export function isListPaneTitleOption(value: unknown): value is ListPaneTitleOption {
-    return value === 'header' || value === 'list' || value === 'hidden';
-}
-
 /** Display options for shortcut row badges in the navigation pane */
-export type ShortcutBadgeDisplayMode = 'index' | 'count' | 'none';
-
-export function isShortcutBadgeDisplayMode(value: unknown): value is ShortcutBadgeDisplayMode {
-    return value === 'index' || value === 'count' || value === 'none';
-}
+type ShortcutBadgeDisplayMode = 'index' | 'count' | 'none';
 
 /** Leader marks shown between navigation item names and note counts */
 export type NavCountLeaderStyle = 'none' | 'dots' | 'dashes' | 'line';
@@ -411,7 +426,7 @@ export type CalendarPeriodicNotesLocaleSource = 'calendar' | 'obsidian';
  */
 export type TemplateEngineSetting = 'automatic' | 'builtin' | 'templater';
 
-export function isTemplateEngineSetting(value: unknown): value is TemplateEngineSetting {
+function isTemplateEngineSetting(value: unknown): value is TemplateEngineSetting {
     return value === 'automatic' || value === 'builtin' || value === 'templater';
 }
 
@@ -517,7 +532,7 @@ export function isUnfinishedTaskIconMode(value: unknown): value is UnfinishedTas
 }
 
 /** Built-in grouping modes for list pane notes */
-export type ListNoteGroupingBaseOption = 'none' | 'custom' | 'date' | 'folder';
+export type ListNoteGroupingBaseOption = 'none' | 'custom' | 'date' | 'folder' | 'file-type';
 
 /** Resolved direction applied when arranging property groups */
 export type PropertyGroupingDirection = 'asc' | 'desc';
@@ -559,7 +574,7 @@ const PROPERTY_GROUPING_DESC_PREFIX = 'property-desc:';
 const PROPERTY_GROUPING_FOLLOW_PREFIX = 'property-follow:';
 
 function isListNoteGroupingBaseOption(value: unknown): value is ListNoteGroupingBaseOption {
-    return value === 'none' || value === 'custom' || value === 'date' || value === 'folder';
+    return value === 'none' || value === 'custom' || value === 'date' || value === 'folder' || value === 'file-type';
 }
 
 function parsePropertyGroupingOption(value: unknown): { propertyKey: string; order: PropertyGroupingOrder } | null {
@@ -710,11 +725,14 @@ export interface VaultProfile {
 export interface NotebookNavigatorSettings {
     vaultProfiles: VaultProfile[];
     vaultProfile: string;
+    /** Custom rainbow themes shared by every vault profile; built-in themes live in code. */
+    navRainbowThemes: NavRainbowTheme[];
     vaultTitle: VaultTitleOption;
     syncModes: Record<SyncModeSettingId, SettingSyncMode>;
 
     // General tab - Behavior
     createNewNotesInNewTab: boolean;
+    enableInlineRename: boolean;
     autoRevealActiveFile: boolean;
     autoRevealShortestPath: boolean;
     autoRevealIgnoreRightSidebar: boolean;
@@ -722,10 +740,13 @@ export interface NotebookNavigatorSettings {
     paneTransitionDuration: number;
 
     // General tab - Keyboard navigation
-    multiSelectModifier: MultiSelectModifier;
     enterToOpenFiles: boolean;
     shiftEnterOpenContext: EnterKeyAction;
     cmdCtrlEnterOpenContext: EnterKeyAction;
+
+    // General tab - Multi-selection
+    multiSelectModifier: MultiSelectModifier;
+    openFilesOnMultiSelect: boolean;
 
     // General tab - Mouse buttons
     mouseBackForwardAction: MouseBackForwardAction;
@@ -737,12 +758,14 @@ export interface NotebookNavigatorSettings {
     // General tab - Homepage
     homepage: HomepageSetting;
 
-    // General tab - Desktop appearance
+    // General tab - Dual pane
     dualPane: boolean;
     dualPaneOrientation: DualPaneOrientation;
     narrowSidebarLayout: NarrowSidebarLayout;
     narrowSidebarTriggerMode: NarrowSidebarTriggerMode;
     narrowSidebarCustomWidth: number;
+
+    // General tab - Desktop appearance
     showTooltips: boolean;
     showTooltipPath: boolean;
     showTooltipTags: boolean;
@@ -817,7 +840,6 @@ export interface NotebookNavigatorSettings {
     showSectionIcons: boolean;
     showShortcuts: boolean;
     shortcutBadgeDisplay: ShortcutBadgeDisplayMode;
-    skipAutoScroll: boolean;
     showRecentNotes: boolean;
     hideRecentNotes: RecentNotesHideMode;
     pinRecentNotesWithShortcuts: boolean;
@@ -840,6 +862,7 @@ export interface NotebookNavigatorSettings {
 
     // Tags tab
     showTags: boolean;
+    tagSource: TagSourceSetting;
     showTagIcons: boolean;
     showAllTagsFolder: boolean;
     showUntagged: boolean;
@@ -909,6 +932,8 @@ export interface NotebookNavigatorSettings {
     frontmatterColorField: string;
     frontmatterBackgroundField: string;
     frontmatterNameField: string;
+    /** Name shown for notes that have a frontmatter name; see `getNoteDisplayName` for the tokens. */
+    frontmatterNameFormat: string;
     frontmatterCreatedField: string;
     frontmatterModifiedField: string;
     frontmatterDateFormat: string;
@@ -952,11 +977,13 @@ export interface NotebookNavigatorSettings {
     prioritizeColoredFileTags: boolean;
     showFileTagAncestors: boolean;
     showFileTagsInCompactMode: boolean;
+    fileTagClickSelectsTag: boolean;
     showFileProperties: boolean;
     colorFileProperties: boolean;
     prioritizeColoredFileProperties: boolean;
     showFilePropertiesInCompactMode: boolean;
     showPropertiesOnSeparateRows: boolean;
+    filePropertyClickSelectsProperty: boolean;
     enablePropertyInternalLinks: boolean;
     enablePropertyExternalLinks: boolean;
     textCountDisplay: TextCountDisplay;
@@ -1020,25 +1047,43 @@ export interface NotebookNavigatorSettings {
     folderBackgroundColors: Record<string, string>;
     folderSortOverrides: Record<string, ListSortOverrideValue>;
     folderTreeSortOverrides: Record<string, AlphaSortOrder>;
+    /**
+     * Manual subfolder order keyed by parent folder path ('/' for the vault root). Values are child
+     * folder names, so renaming an ancestor only rekeys entries. New and moved-in subfolders are
+     * appended; children the list does not hold sort after the listed ones alphabetically. Names of
+     * folders that do not exist (yet) keep their positions because settings can sync before the
+     * folders arrive.
+     */
+    folderChildOrder: Record<string, string[]>;
     folderAppearances: Record<string, ListPaneAppearance>;
     tagIcons: Record<string, string>;
     tagColors: Record<string, string>;
     tagBackgroundColors: Record<string, string>;
     tagSortOverrides: Record<string, ListSortOverrideValue>;
     tagTreeSortOverrides: Record<string, AlphaSortOrder>;
+    /**
+     * Manual child order of nested tags, keyed by lowercase parent tag path; values are lowercase child segments.
+     * Root tags use rootTagOrder. Works like folderChildOrder: new children of a listed parent are appended once
+     * tag indexing is complete, and names of tags that are missing keep their positions.
+     */
+    tagChildOrder: Record<string, string[]>;
     tagAppearances: Record<string, ListPaneAppearance>;
     propertyIcons: Record<string, string>;
     propertyColors: Record<string, string>;
     propertyBackgroundColors: Record<string, string>;
     propertySortOverrides: Record<string, ListSortOverrideValue>;
     propertyTreeSortOverrides: Record<string, AlphaSortOrder>;
+    /**
+     * Manual order of property values, keyed by property key node id ("key:status"); values are canonical value paths.
+     * Property keys use rootPropertyOrder. Works like tagChildOrder.
+     */
+    propertyChildOrder: Record<string, string[]>;
     propertyAppearances: Record<string, ListPaneAppearance>;
     virtualFolderColors: Record<string, string>;
     virtualFolderBackgroundColors: Record<string, string>;
     navigationSeparators: Record<string, boolean>;
     userColors: string[];
     lastShownVersion: string;
-    rootFolderOrder: string[];
     rootTagOrder: string[];
     rootPropertyOrder: string[];
 }

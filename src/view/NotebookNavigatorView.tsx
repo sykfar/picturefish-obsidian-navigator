@@ -179,6 +179,8 @@ export class NotebookNavigatorView extends ItemView {
         });
         this.updatePlatformClasses();
 
+        // Must run before the first render, which reads note frontmatter and resolves interface icons
+        this.plugin.refreshIconList();
         this.root = createRoot(container);
         this.root.render(
             <React.StrictMode>
@@ -238,6 +240,13 @@ export class NotebookNavigatorView extends ItemView {
         this.componentHandle = null;
         this.resolveReadyWaiters(false);
         this.root = null;
+    }
+
+    /**
+     * Returns whether the React tree has mounted, so view methods act instead of doing nothing
+     */
+    isReady(): boolean {
+        return this.componentHandle !== null;
     }
 
     async whenReady(): Promise<boolean> {
@@ -309,6 +318,15 @@ export class NotebookNavigatorView extends ItemView {
      */
     revealFileInNearestFolder(file: TFile, options?: RevealFileOptions) {
         this.componentHandle?.revealFileInNearestFolder(file, options);
+    }
+
+    /**
+     * Selects a note or periodic shortcut's note in the current folder, tag or property context without expanding or
+     * scrolling the navigation pane, and shows the shortcut with `shortcutKey` as selected, as a click does. Auto-reveal
+     * then skips the note when it opens, because it is already the selected file.
+     */
+    selectNoteShortcut(note: TFile, shortcutKey: string) {
+        this.componentHandle?.selectNoteShortcut(note, shortcutKey);
     }
 
     /**
@@ -437,30 +455,34 @@ export class NotebookNavigatorView extends ItemView {
 
     /**
      * Add a tag to the currently selected files
+     * @param targetFiles - Files to act on instead of the navigator selection
      */
-    async addTagToSelectedFiles(): Promise<void> {
-        await this.componentHandle?.addTagToSelectedFiles();
+    async addTagToSelectedFiles(targetFiles?: TFile[]): Promise<void> {
+        await this.componentHandle?.addTagToSelectedFiles(targetFiles);
     }
 
     /**
      * Set a property on the currently selected files
+     * @param targetFiles - Files to act on instead of the navigator selection
      */
-    async setPropertyOnSelectedFiles(): Promise<void> {
-        await this.componentHandle?.setPropertyOnSelectedFiles();
+    async setPropertyOnSelectedFiles(targetFiles?: TFile[]): Promise<void> {
+        await this.componentHandle?.setPropertyOnSelectedFiles(targetFiles);
     }
 
     /**
      * Remove a tag from the currently selected files
+     * @param targetFiles - Files to act on instead of the navigator selection
      */
-    async removeTagFromSelectedFiles(): Promise<void> {
-        await this.componentHandle?.removeTagFromSelectedFiles();
+    async removeTagFromSelectedFiles(targetFiles?: TFile[]): Promise<void> {
+        await this.componentHandle?.removeTagFromSelectedFiles(targetFiles);
     }
 
     /**
      * Remove all tags from the currently selected files
+     * @param targetFiles - Files to act on instead of the navigator selection
      */
-    async removeAllTagsFromSelectedFiles(): Promise<void> {
-        await this.componentHandle?.removeAllTagsFromSelectedFiles();
+    async removeAllTagsFromSelectedFiles(targetFiles?: TFile[]): Promise<void> {
+        await this.componentHandle?.removeAllTagsFromSelectedFiles(targetFiles);
     }
 
     /**

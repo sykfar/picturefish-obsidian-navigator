@@ -32,7 +32,9 @@
  * used so synced devices normally share one display while stale settings cannot repeat it locally.
  */
 
-export { compareVersions } from './utils/versionUtils';
+import { compareVersions } from './utils/versionUtils';
+
+export { compareVersions };
 
 /**
  * Formatting in release notes
@@ -75,18 +77,13 @@ export interface YoutubePlayButtonOptions {
  */
 export interface ReleaseNote {
     version: string;
-    banner?: string;
     date: string;
     /** If false, skip automatic modal display for this version during startup */
     showOnUpdate?: boolean;
-    /** Optional banner image source. true uses version as banner id, string uses explicit URL or banner id */
-    bannerUrl?: boolean | string;
-    /** When true, the banner opens the full image in a new tab */
-    bannerClickable?: boolean;
-    /** Optional autoplay video source. true uses version as video id, string uses explicit URL or video id */
-    videoUrl?: boolean | string;
-    /** When true, the video can be opened in a new tab */
-    videoClickable?: boolean;
+    /** File name inside images/version-banners, extension included, such as '3.3.4.gif' or '3.6.0.mp4'. An .mp4 plays as a muted, looping video; any other file shows as an image. */
+    banner?: string;
+    /** Makes the whole banner a link: true opens the banner file itself in the browser, a URL opens that page */
+    bannerLink?: true | string;
     /** Optional YouTube video URL shown above the release notes for this version */
     youtubeUrl?: string;
     /** Optional play button placement; thumbnails otherwise use a centered button at its default size */
@@ -106,6 +103,30 @@ export interface ReleaseNote {
  * 2. Categorize features into: new, improved, changed, or fixed arrays
  */
 const RELEASE_NOTES: ReleaseNote[] = [
+    {
+        version: '0.8.0',
+        date: '2026-12-29',
+        showOnUpdate: true,
+        info: 'Übernimmt Notebook Navigator 3.5.0 bis 3.6.2.',
+        new: [
+            'Ordner, Tags und Eigenschaften lassen sich unter `Reorder navigation` auf jeder Ebene von Hand ordnen.',
+            'Neue Befehle öffnen die nächste, vorige und übergeordnete Periodennotiz.',
+            'Notizen lassen sich nach Dateityp, Tags und Eigenschaften nach Ordner gruppieren.',
+            'Mit gedrückter Wahltaste gezogene Notizen werden in den Zielordner kopiert statt verschoben.',
+            'Neue Farbthemen für die Regenbogen-Darstellung mit Editor.',
+            'Das Format des Notiznamens kann das Datum der Tagesnotiz enthalten.'
+        ],
+        improved: ['Ein Klick auf einen Shortcut wählt das Ziel aus, ohne die Navigation zu verschieben.'],
+        changed: [
+            'Obsidian 1.13 ist die neue Mindestversion.',
+            'Versionsprüfung und externe Vorschaubilder sind ab Werk aus. Gespeicherte Einstellungen bleiben erhalten.'
+        ],
+        fixed: [
+            'Vorschaubilder über 60 Megapixel werden auf Mobilgeräten übersprungen, statt Obsidian neu zu laden.',
+            'Templater-Vorlagen starten ohne Verzögerung, wenn Templater eigene Skripte nutzt.',
+            'Eigenschaften mit negativen Zahlen und Dezimalzahlen sortieren nach ihrem Wert.'
+        ]
+    },
     {
         version: '0.7.1',
         date: '2026-12-27',
@@ -186,7 +207,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.3.3',
         date: '2026-08-09',
         showOnUpdate: true,
-        bannerUrl: true,
         new: [
             "You can now **change the display of tags, properties, tasks, and word counts for each location!** Maybe you want word counts only for a specific folder, or you don't want to show tasks in another folder. This is now possible! Just click the new ==Appearance== menu in the list pane (see screenshot above).",
             "When I added the new task display in 3.3.1 I removed the unfinished task icon. Unfortunately this meant no way of showing unfinished tasks in compact mode. So I put it back, and made it better. You can now choose if you want the unfinished task icon to appear in only compact or in both display modes. You'll find it at File display > Icon > ==Unfinished task icon==. Default set to compact mode.",
@@ -210,7 +230,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.3.1',
         date: '2026-08-02',
         showOnUpdate: true,
-        bannerUrl: true,
         info: "Lots of nice new things in this release! First up is a new **task display** in the list pane (see screenshot above). As usual you can customize everything and disable it if you don't want it.\n\nFor you power users out there you can finally set **sort by property** and **group by property** as default across the entire vault.\n\nAnd I know many of you have wanted this for a while now - if you hide the root folder **you can now temporarily show the root folder with Show hidden items**.\n\nHave a great day and thank you for using Notebook Navigator!",
         new: [
             'Much better task display in the list pane! Notes containing tasks now show a task icon, progress bar, and completed count, such as `5/7`, on the same line as the date and parent folder! Everything is optional of course, but this is now enabled by default. You will find all related settings in File display > ==Show tasks==. If you want a green color for completed tasks you can change this with the Style Settings plugin.',
@@ -233,8 +252,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.3.0',
         date: '2026-07-29',
         showOnUpdate: true,
-        videoUrl: true,
-        videoClickable: true,
         info: 'Finally **dual pane support for iPads**! And much better **search results with Omnisearch**! You can now also quickly **collapse or expand all list pane groups** with a new command or toolbar button, and much more!\n\nThank you for using Notebook Navigator!',
         new: [
             'New on tablets: ==Dual pane layout==! Obsidian 1.13 introduced resizable sidebars - so Notebook Navigator now brings the full desktop experience to your iPad. Dual pane layout, desktop toolbars, multi-select, and keyboard navigation: everything available on desktop now works on tablets. Find the settings under Settings > Appearance & behavior.',
@@ -294,7 +311,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.2.3',
         date: '2026-07-09',
         showOnUpdate: true,
-        bannerUrl: true,
         info: 'After making startup much faster in 3.2.0, I took the time to go through everything that runs when you actually use the plugin: scrolling, switching folders, typing in notes, editing tags, and moving folders.\n\nRendering while scrolling is now 15-25% more efficient, switching folders builds the list about 60% faster, warm starts load storage about 5 times faster, background processing while typing is cut in half, and moving a folder now batches its database writes instead of writing every file separately.\n\nYou should notice these improvements in your daily use, especially if you have a large vault. Thank you for using Notebook Navigator!',
         new: [
             '**Calendar.** New setting: Calendar > ==Show tasks==. You can now hide the indicator on days, weeks, and months with unfinished tasks. Enabled by default.',
@@ -325,7 +341,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.2.1',
         date: '2026-06-29',
         showOnUpdate: true,
-        bannerUrl: true,
         info: 'You can now **rename files, tags and properties inline** using Enter (macOS) or F2 (Windows and Linux)! And we got more optimizations! This release significantly reduces **preview work while typing** and also improves **drag and drop performance**. Previously there were lots of processing happening in the background every time Obsidian updated the current file when typing, now all actions are heavily gated.',
         new: [
             '**Inline rename.** ==Rename files, folders, tags, and properties inline== with Enter on macOS or F2 on Windows/Linux. The keyboard command is customizable with the `pane:rename` action.',
@@ -351,7 +366,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.2.0',
         date: '2026-06-21',
         showOnUpdate: true,
-        bannerUrl: true,
         info: '**This release makes Notebook Navigator start MUCH faster!** Most feature code now loads the first time you use a feature instead of while Obsidian starts up, and several background tasks no longer run during plugin load. Many users will see almost a tenfold improvement to startup time.',
         new: [
             '==New icon and color picker!== Redesigned and merged the icon and color pickers into a unified panel with preview, saturation/value rectangle and a new hue slider.',
@@ -375,8 +389,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.1.4',
         date: '2026-06-15',
         showOnUpdate: true,
-        videoUrl: true,
-        videoClickable: true,
         new: [
             'When resizing the sidebar, Notebook Navigator can now automatically switch between dual pane, vertical split, and single pane. Configure this with ==When sidebar is too narrow== in Settings > Appearance & behavior > Desktop appearance.',
             'New setting ==One expanded branch== in Settings > Navigation pane. Enable to automatically collapse other branches in the same tree when expanding a folder, tag, or property.'
@@ -407,8 +419,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.1.0',
         date: '2026-06-07',
         showOnUpdate: true,
-        bannerUrl: true,
-        bannerClickable: true,
         info: 'This version adds two fantastic new features: ==Open folder notes in right sidebar== and ==Right sidebar: Show closest folder note==. When these settings are enabled, selecting a folder will now automatically open its folder note or the closest ancestor folder note in the right sidebar! Super useful for scratch pads related to different areas of your vault.\n\nThis release also includes dozens of ==list pane and navigation pane performance improvements==. Notebook Navigator now does less work when scrolling and moving through notes, folders, tags and properties. Give it a try and let me know if you notice any difference!',
         new: [
             '**Commands.** New command ==Collapse / expand selected item== to toggle the selected navigation item.',
@@ -440,7 +450,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.0.2',
         date: '2026-05-29',
         showOnUpdate: true,
-        bannerUrl: true,
         info: 'Settings search, finally! Obsidian 1.13 introduced a completely new Settings window that stays open and supports text search. All settings in Notebook Navigator have been meticulously rewritten to fully support this new structure, while still providing support for older versions like 1.11 and 1.12. Give it a try and let me know how you like it.',
         new: [
             '**Settings.** Notebook Navigator now support the new ==Obsidian 1.13 settings API==, including the new Settings dialog and settings search.'
@@ -458,7 +467,6 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.0.1',
         date: '2026-05-26',
         showOnUpdate: true,
-        bannerUrl: true,
         info: 'Notebook Navigator should start quickly on all devices. If you feel Notebook Navigator starts slowly, then please enable the new setting "Startup debug logging", restart, review the generated markdown file, and upload it to https://github.com/johansan/notebook-navigator as a bug report and I will take a look at it.',
         new: [
             '**List pane.** You can now ==merge notes in the list pane==! Right click several files or a group header to create a new note from selected files. You can also use it through the command "Merge notes".',
@@ -539,6 +547,18 @@ export function getReleaseNotesBetweenVersions(fromVersion: string, toVersion: s
  */
 export function getLatestReleaseNotes(count: number = 5): ReleaseNote[] {
     return RELEASE_NOTES.slice(0, count);
+}
+
+/**
+ * Determines whether updating from `fromVersion` to `toVersion` opens the dialog automatically:
+ * true when any release newer than `fromVersion`, up to and including `toVersion`, has `showOnUpdate`
+ * enabled, so a release that opts out does not hide an earlier release the user has not seen.
+ */
+export function isUpdateAutoDisplayEnabled(fromVersion: string, toVersion: string): boolean {
+    return RELEASE_NOTES.some(
+        note =>
+            compareVersions(note.version, fromVersion) > 0 && compareVersions(note.version, toVersion) <= 0 && note.showOnUpdate !== false
+    );
 }
 
 /**
