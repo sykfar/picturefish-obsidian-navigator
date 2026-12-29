@@ -13,8 +13,10 @@ Picturefish Obsidian Navigator is an independent fork of
 | Method               | Selective three-way file comparison, not a Git merge |
 | Latest upstream seen | `3.6.2` on 2026-12-29, not reviewed                  |
 
-The Git histories have diverged, so `main` does not contain the upstream commits of 3.4.3. What was taken over and what
-Picturefish keeps is recorded in [docs/upstream-3.4.3-integration.md](docs/upstream-3.4.3-integration.md).
+`main` accepts squash merges only, so it does not contain the upstream commits of 3.4.3 and Git cannot tell that the
+release is integrated. The integrated release is therefore also recorded in
+[.github/upstream-baseline.json](.github/upstream-baseline.json). What was taken over and what Picturefish keeps is
+recorded in [docs/upstream-3.4.3-integration.md](docs/upstream-3.4.3-integration.md).
 
 ## Initial baseline
 
@@ -60,15 +62,18 @@ The `upstream` remote is read-only by policy. Contributors must never push to it
 4. Resolve conflicts with explicit notes for every Picturefish behavior that is retained.
 5. Run upstream and Picturefish tests, security checks, migration tests, and performance benchmarks.
 6. Merge through review without rewriting published main history.
-7. Update this file with the new baseline and add an upstream-integration learning note.
+7. Update this file and `.github/upstream-baseline.json` with the new baseline and add an upstream-integration learning
+   note.
 
-The scheduled `Prepare upstream integration` workflow prepares step 2 and 3 for clean merges. It fetches the selected
-upstream ref, creates a uniquely named integration branch, and opens a review-only pull request only when the merge is
-clean. A conflicting merge fails without pushing a branch. The workflow never merges into `main` automatically;
-maintainers must review the generated diff and run the complete validation before merging.
+The scheduled `Report upstream changes` workflow supports step 1. Every Monday it trial-merges the latest upstream
+release into `main`, using the recorded release as the merge base, and lists the conflicting files in the job summary.
+An outstanding release is a warning, not a failure. The run fails only when the comparison itself does not work. Another
+branch or tag can be compared by starting the workflow by hand, or locally with
+`UPSTREAM_REF=<ref> node scripts/upstream-report.mjs`.
 
-As of 2026-12-29 the weekly run fails on merge conflicts and creates no pull request. Until this is resolved, upstream
-releases have to be checked and ported by hand.
+The workflow has read access only. It creates no branch and no pull request: the Actions token must not push changed
+workflow files, which upstream releases regularly contain, and this repository does not allow Actions to open pull
+requests. Steps 2 to 7 are done by hand.
 
 Upstream does not accept external pull requests. General bugs may be reported through upstream issues, but Picturefish
 planning assumes long-term ownership of all fork-specific changes.
