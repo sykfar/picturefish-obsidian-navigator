@@ -31,7 +31,24 @@ function createSettings(): NotebookNavigatorSettings {
     return structuredClone(DEFAULT_SETTINGS);
 }
 
+describe('external request defaults', () => {
+    it('ships with the release check and external feature images turned off', () => {
+        expect(DEFAULT_SETTINGS.checkForUpdatesOnStart).toBe(false);
+        expect(DEFAULT_SETTINGS.downloadExternalFeatureImages).toBe(false);
+    });
+});
+
 describe('applyExistingUserDefaults', () => {
+    it('keeps the release check off when the setting is missing', () => {
+        const settings = createSettings();
+        const settingsRecord = settings as unknown as Record<string, unknown>;
+        delete settingsRecord['checkForUpdatesOnStart'];
+
+        applyExistingUserDefaults({ settings });
+
+        expect(settings.checkForUpdatesOnStart).toBe(false);
+    });
+
     it('shows release notes when the setting is missing', () => {
         const settings = createSettings();
         const settingsRecord = settings as unknown as Record<string, unknown>;

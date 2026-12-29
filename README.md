@@ -520,7 +520,7 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 
 ### 11.1 Release update checks (Optional)
 
-- **Setting:** "Check for new version on start"
+- **Setting:** "Check for new version on start". Off by default after version 0.7.1; an existing choice is kept
 - **Request:** `https://api.github.com/repos/sykfar/picturefish-obsidian-navigator/releases/latest`
 - **Frequency:** At most once per 24 hours, on startup
 - **Data:** Sends standard HTTP metadata; does not include vault content
@@ -533,7 +533,7 @@ Notebook Navigator runs locally, but some features make HTTP requests from Obsid
 
 ### 11.3 External images, videos, and YouTube thumbnails
 
-- **Feature images (Optional):** Controlled by the "Download external images" setting. Downloads remote images and YouTube thumbnails for feature images and stores them locally in IndexedDB.
+- **Feature images (Optional):** Controlled by the "Download external images" setting, which is off by default after version 0.7.1; an existing choice is kept. When enabled, downloads remote images and YouTube thumbnails for feature images and stores them locally in IndexedDB.
 - **Welcome modal (First launch):** Loads a YouTube thumbnail from `https://img.youtube.com/vi/<id>/...`.
 - **What's new modal (On update / when opened):** Loads release banner images from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.jpg` for release notes that include a banner.
 - **What's new modal (On update / when opened):** Loads release videos from `https://raw.githubusercontent.com/sykfar/picturefish-obsidian-navigator/main/images/version-banners/<id>.mp4` for release notes that include a video.
