@@ -75,3 +75,76 @@ export function homeHeading(name: string, language: string, date = new Date()): 
         greeting: `${greeting}${name ? `, ${name}` : ''}.`
     };
 }
+
+/** Plain text of a Markdown fragment: link labels stay, brackets, emphasis and code marks go. */
+export function plainText(value: string): string {
+    return value
+        .replace(/!?\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*|__|~~|==|`/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+/** Task line without the metadata the homepage shows separately (dates, priority, recurrence, tags). */
+export function taskTitle(value: string): string {
+    const text = plainText(value)
+        .replace(/(?:📅|⏳|🛫|➕|✅|❌)\uFE0F?\s*\d{4}-\d{2}-\d{2}/gu, '')
+        .replace(/🔁\uFE0F?[^📅⏳🛫➕✅❌🔺⏫🔼🔽⏬#]*/gu, '')
+        .replace(/(?:🔺|⏫|🔼|🔽|⏬)\uFE0F?/gu, '')
+        .replace(/(^|\s)#[\p{L}\d_/-]*\p{L}[\p{L}\d_/-]*/gu, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+    return text || plainText(value);
+}
+/** "Nächster Schritt" from the status header of a project page; empty if the page names none. */
+export function nextStep(body: string): string {
+    const content = body
+        .replace(/^---\r?\n[\s\S]*?\r?\n---/, '')
+        .normalize('NFC')
+        .replace(/^>\s?/gm, '');
+    const match = /(?:nächster schritt|next step)\**:\**\s*(.+)/i.exec(content);
+    const sentence = match ? plainText(match[1]) : '';
+    // A full stop ends the step, unless it belongs to a date such as "01.01. bis" or "3. Januar".
+    let end = sentence.length;
+    for (const stop of sentence.matchAll(/\.(?=\s|$)/g)) {
+        const dated = /(?:^|\D)\d{1,2}$/.test(sentence.slice(0, stop.index));
+        const rest = sentence.slice(stop.index + 1).trim();
+        if (dated && /^(?:[\p{Ll}\d(]|Jan|Feb|März|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)/u.test(rest)) continue;
+        end = stop.index;
+        break;
+    }
+    const text = sentence.charAt(0).toLocaleUpperCase('de') + sentence.slice(1, end);
+    return text.length > 180 ? `${text.slice(0, 180).replace(/\s+\S*$/, '')} …` : text;
+}
+/** Calendar days between two ISO dates, independent of daylight saving time. */
+export function daysBetween(from: string, to: string): number {
+    return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+}
+export function dueLabel(due: string, today: string, german: boolean): string {
+    const days = daysBetween(due, today);
+    if (days <= 0) return german ? 'heute' : 'today';
+    if (days === 1) return german ? 'seit gestern' : 'since yesterday';
+    if (days <= 60) return german ? `seit ${days} Tagen` : `${days} days ago`;
+    const months = Math.round(days / 30.4);
+    return german ? `seit ${months} Monaten` : `${months} months ago`;
+}
+/** Folder slug as a readable name; names that already carry capitals stay as they are. */
+export function readableName(name: string): string {
+    if (/\p{Lu}/u.test(name)) return name;
+    return name
+        .split(/[-\s]+/)
+        .map(word => word.charAt(0).toLocaleUpperCase('de') + word.slice(1))
+        .join(' ');
+}
+/** Entries of one module: only from its source folders, sorted, at most `limit`. No folders means no entries. */
+export function selectEntries<T extends { path: string }>(
+    items: readonly T[],
+    folders: readonly string[],
+    limit: number,
+    compare: (a: T, b: T) => number
+): T[] {
+    return items
+        .filter(item => folders.some(folder => item.path.startsWith(`${folder}/`)))
+        .sort(compare)
+        .slice(0, limit);
+}

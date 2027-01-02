@@ -243,42 +243,6 @@ export class DashboardSettings extends Modal {
         this.contentEl.empty();
     }
 }
-export async function dashboardModule(api: DashboardApi, parent: HTMLElement): Promise<void> {
-    const cfg = await api.service.config();
-    parent.addClass('pf-dash-module');
-    const head = parent.createDiv({ cls: 'pf-home-card-header' });
-    head.createEl('h2', { text: t('Deine Dashboards', 'Your dashboards') });
-    link(api, head, DASHBOARD_NOTE, t('Alle Dashboards ansehen →', 'View all dashboards →'));
-    const favorites = parent.createDiv({ cls: 'pf-dash-favorites' });
-    const selected = cfg.favorites
-        .map(p => cfg.entries.find(e => e.path === p))
-        .filter((e): e is DashboardEntry => !!e && cfg.visible.includes(e.area));
-    if (!selected.length) {
-        favorites.createEl('p', {
-            text: t('Über „Dashboard-Einstieg anpassen“ wählst du deine Favoriten.', 'Choose favorites in dashboard settings.')
-        });
-    }
-    for (const e of selected) {
-        const card = favorites.createDiv({ cls: 'pf-dash-favorite' });
-        link(api, card, e.path, e.label);
-        card.createEl('small', { text: GROUPS.find(g => g.id === e.area)?.label ?? e.area });
-        if (e.stand) card.createEl('small', { text: e.stand });
-    }
-    const areas = parent.createDiv({ cls: 'pf-dash-links' });
-    for (const g of GROUPS.filter(g => cfg.visible.includes(g.id))) {
-        const b = areas.createEl('button', { text: g.label });
-        b.onclick = () => {
-            pendingGroup = g.id;
-            void api.service.open(DASHBOARD_NOTE).catch(e => showNotice(String(e)));
-        };
-    }
-    const configure = parent.createEl('button', {
-        text: t('Dashboard-Einstieg anpassen', 'Customize dashboard entry'),
-        cls: 'pf-dash-configure'
-    });
-    configure.onclick = () => new DashboardSettings(api).open();
-}
-let pendingGroup = '';
 class DashboardView extends MarkdownRenderChild {
     private group = '';
     private legacy = false;
@@ -291,8 +255,6 @@ class DashboardView extends MarkdownRenderChild {
         super(el);
     }
     onload(): void {
-        this.group = pendingGroup;
-        pendingGroup = '';
         void this.render();
         this.registerEvent(
             this.api.plugin.app.metadataCache.on('changed', file => {
@@ -309,6 +271,7 @@ class DashboardView extends MarkdownRenderChild {
             const cfg = await this.api.service.config();
             if (revision !== this.revision) return;
             this.containerEl.empty();
+            roomNav(this.api, this.containerEl, cfg, '', DASHBOARD_NOTE);
             const root = this.containerEl.createDiv({ cls: 'pf-home pf-dash' });
             const header = root.createDiv({ cls: 'pf-home-header' });
             const intro = header.createDiv();
@@ -444,7 +407,31 @@ class DashboardView extends MarkdownRenderChild {
         }
     }
 }
-const APP_MAP = 'Dashboard/App-Landkarte/Daten/apps.json';
+const HOME_NOTE = 'Dashboard/Startseite.md';
+export const APP_MAP = 'Dashboard/App-Landkarte/Daten/apps.json';
+function roomLinks(api: DashboardApi, head: HTMLElement, cfg: DashboardConfig, room: string, path: string): void {
+    const rooms = head.createEl('nav', { cls: 'pf-raum-raeume', attr: { 'aria-label': t('Räume', 'Rooms') } });
+    const home = api.plugin.settings.homepage.file ?? HOME_NOTE;
+    if (api.plugin.app.vault.getAbstractFileByPath(home) instanceof TFile) {
+        const a = link(api, rooms, home, t('Startseite', 'Home'));
+        if (path === home) a.setAttribute('aria-current', 'page');
+    }
+    for (const g of GROUPS.filter(g => cfg.visible.includes(g.id) || g.id === room)) {
+        const all = cfg.entries.filter(e => e.area === g.id);
+        const lead = all.find(e => e.lead) ?? all[0];
+        if (!lead) continue;
+        const a = link(api, rooms, lead.path, g.label);
+        if (g.id === room) a.setAttribute('aria-current', 'true');
+    }
+    const all = link(api, rooms, DASHBOARD_NOTE, t('Alle Dashboards', 'All dashboards'));
+    if (path === DASHBOARD_NOTE) all.setAttribute('aria-current', 'page');
+}
+/** The same room navigation for pages without project picker, such as the homepage. */
+export function roomNav(api: DashboardApi, parent: HTMLElement, cfg: DashboardConfig, room: string, path: string): void {
+    roomLinks(api, parent.createDiv({ cls: 'pf-raum' }).createDiv({ cls: 'pf-raum-kopf' }), cfg, room, path);
+}
+/** Headers per page: on a redraw the new header can attach before the old one is unloaded. */
+const markedPages = new WeakMap<Element, number>();
 /** Shared header of every dashboard: the rooms, the views of the current room and the chosen project. */
 class PerspectiveView extends MarkdownRenderChild {
     private page: Element | null = null;
@@ -461,13 +448,17 @@ class PerspectiveView extends MarkdownRenderChild {
         void this.render();
     }
     onunload(): void {
-        this.page?.removeClass('pf-raum-seite');
+        if (!this.page) return;
+        const rest = (markedPages.get(this.page) ?? 1) - 1;
+        markedPages.set(this.page, rest);
+        if (rest < 1) this.page.removeClass('pf-raum-seite');
     }
     /** Obsidian attaches the block after onload, in a background tab only once the tab is shown. */
     private markPage(): void {
         const observer = new ResizeObserver(() => {
             this.page = this.containerEl.closest('.markdown-preview-view');
             if (!this.page) return;
+            markedPages.set(this.page, (markedPages.get(this.page) ?? 0) + 1);
             this.page.addClass('pf-raum-seite');
             observer.disconnect();
         });
@@ -479,16 +470,8 @@ class PerspectiveView extends MarkdownRenderChild {
             const cfg = await this.api.service.config();
             const root = this.containerEl.createDiv({ cls: 'pf-raum' });
             const head = root.createDiv({ cls: 'pf-raum-kopf' });
-            const rooms = head.createEl('nav', { cls: 'pf-raum-raeume', attr: { 'aria-label': t('Räume', 'Rooms') } });
-            link(this.api, rooms, DASHBOARD_NOTE, t('Alle Räume', 'All rooms'));
             const room = roomOf(cfg, this.path, this.group);
-            for (const g of GROUPS.filter(g => cfg.visible.includes(g.id) || g.id === room)) {
-                const all = cfg.entries.filter(e => e.area === g.id);
-                const lead = all.find(e => e.lead) ?? all[0];
-                if (!lead) continue;
-                const a = link(this.api, rooms, lead.path, g.label);
-                if (g.id === room) a.setAttribute('aria-current', 'true');
-            }
+            roomLinks(this.api, head, cfg, room, this.path);
             const entries = cfg.entries.filter(e => e.area === room);
             const views = root.createEl('nav', {
                 cls: 'pf-raum-ansichten',
