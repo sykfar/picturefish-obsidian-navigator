@@ -3,6 +3,8 @@ import {
     byAudience,
     dashboardConfig,
     excludedFromTasks,
+    projectChoices,
+    roomOf,
     taskRecords,
     taskState,
     taskList,
@@ -128,4 +130,28 @@ it('keeps the API that Dataview blocks in vault notes call, although nothing in 
     }
     expect(typeOf(api.service, 'open'), 'service.open').toBe('function');
     expect(api.bookRead({ gelesen: true })).toBe(true);
+});
+it('takes the room from the note entry first and maps the older block groups', () => {
+    const config = dashboardConfig(cfg());
+    expect(roomOf(config, 'Dashboard/Book.md', 'activity')).toBe('sources');
+    expect(roomOf(config, 'Dashboard/Fremd.md', 'atlas')).toBe('projects');
+    expect(roomOf(config, 'Dashboard/Fremd.md', 'books')).toBe('sources');
+    expect(roomOf(config, 'Dashboard/Fremd.md', 'activity')).toBe('care');
+    expect(roomOf(config, 'Dashboard/Fremd.md', 'evidence')).toBe('evidence');
+});
+it('groups the app map by lane and survives a broken map', () => {
+    const map = {
+        bahnen: [
+            { id: 'web', name: 'Web' },
+            { id: 'leer', name: 'Leer' }
+        ],
+        apps: [{ id: 'pf-ai', name: 'pf-ai', lane: 'web', akten: ['pf-ai', 3] }, { name: 'ohne Kennung', lane: 'web' }, null]
+    };
+    expect(projectChoices(map)).toEqual([
+        {
+            lane: 'Web',
+            apps: [{ id: 'pf-ai', name: 'pf-ai', lane: 'web', notes: ['02 Projekte/pf-ai/Dashboard.md', '02 Projekte/pf-ai/README.md'] }]
+        }
+    ]);
+    for (const broken of [null, 'x', { apps: {}, bahnen: 4 }]) expect(projectChoices(broken)).toEqual([]);
 });

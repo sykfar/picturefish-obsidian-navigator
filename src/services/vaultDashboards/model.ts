@@ -2,13 +2,15 @@ import { safePath } from '../vaultCare/model';
 import { localDate } from '../vaultHome/config';
 
 export const DASHBOARD_NOTE = 'Dashboard/Dashboards.md';
+export const PROJECT_KEY = 'pf-dashboard-projekt';
 export const GROUPS = [
-    { id: 'projects', label: 'Projekte & Produkte', question: 'Was läuft, was hängt zusammen, was wurde geliefert?' },
+    { id: 'projects', label: 'Projekte', question: 'Was läuft und was hängt zusammen?' },
     { id: 'tasks', label: 'Aufgaben', question: 'Was ist fällig, in Arbeit oder bewusst geparkt?' },
-    { id: 'sources', label: 'Wissen & Quellen', question: 'Welches Material kann ich lesen, verbinden und zitieren?' },
+    { id: 'evidence', label: 'Nachweise', question: 'Was wurde gefordert, gebaut, entschieden und geliefert?' },
+    { id: 'sources', label: 'Wissen', question: 'Welches Material kann ich lesen, verbinden und zitieren?' },
     { id: 'publish', label: 'Publizieren', question: 'Was ist geplant, veröffentlicht und ausgewertet?' },
     { id: 'personal', label: 'Persönlich', question: 'Was möchte ich im persönlichen Bereich verfolgen?' },
-    { id: 'care', label: 'Vault & Pflege', question: 'Wo fehlen Angaben, Belege oder geprüfte Zusammenhänge?' }
+    { id: 'care', label: 'Pflege', question: 'Wo fehlen Angaben, Belege oder geprüfte Zusammenhänge?' }
 ] as const;
 export type Scope = 'tasks' | 'books' | 'activity' | 'clips';
 export interface DashboardEntry {
@@ -233,4 +235,36 @@ export function taskList(records: TaskRecord[], mode: string, now = new Date()):
                 a.path.localeCompare(b.path) ||
                 (a.line ?? -1) - (b.line ?? -1)
         );
+}
+/** The room a note belongs to: its own entry decides, the group named in the code block is the fallback. */
+export function roomOf(cfg: DashboardConfig, path: string, group: string): string {
+    const own = cfg.entries.find(e => e.path === path)?.area;
+    if (own) return own;
+    const alias: Record<string, string> = { atlas: 'projects', books: 'sources', activity: 'care' };
+    return alias[group] ?? group;
+}
+export interface ProjectChoice {
+    id: string;
+    name: string;
+    lane: string;
+    notes: string[];
+}
+/** Apps of the app map (`apps.json`) grouped by lane, for the project picker in the dashboard header. */
+export function projectChoices(raw: unknown): { lane: string; apps: ProjectChoice[] }[] {
+    const map = (raw && typeof raw === 'object' ? raw : {}) as { bahnen?: unknown; apps?: unknown };
+    const records = (v: unknown): Record<string, unknown>[] =>
+        Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === 'object') : [];
+    const apps = records(map.apps)
+        .filter(a => scalar(a.id) && scalar(a.name))
+        .map(a => ({
+            id: scalar(a.id),
+            name: scalar(a.name),
+            lane: scalar(a.lane),
+            notes: (Array.isArray(a.akten) ? a.akten : [])
+                .filter((f): f is string => typeof f === 'string')
+                .flatMap(f => [`02 Projekte/${f}/Dashboard.md`, `02 Projekte/${f}/README.md`])
+        }));
+    return records(map.bahnen)
+        .map(b => ({ lane: scalar(b.name), apps: apps.filter(a => a.lane === b.id) }))
+        .filter(g => g.apps.length > 0);
 }

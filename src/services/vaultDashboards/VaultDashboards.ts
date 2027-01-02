@@ -7,7 +7,10 @@ import { CARE_NOTE } from '../vaultCare/model';
 import {
     DASHBOARD_NOTE,
     GROUPS,
+    PROJECT_KEY,
     dashboardConfig,
+    projectChoices,
+    roomOf,
     taskList,
     taskState,
     type DashboardConfig,
@@ -310,7 +313,7 @@ class DashboardView extends MarkdownRenderChild {
             const header = root.createDiv({ cls: 'pf-home-header' });
             const intro = header.createDiv();
             intro.createEl('p', {
-                text: `${GROUPS.length} ${t('Bereiche', 'areas')} · ${cfg.entries.length} ${t('vorhandene Fachansichten', 'existing views')}`,
+                text: `${GROUPS.length} ${t('Räume', 'rooms')} · ${cfg.entries.length} ${t('Ansichten', 'views')}`,
                 cls: 'pf-home-eyebrow'
             });
             intro.createEl('h1', { text: t('Deine Dashboards', 'Your dashboards') });
@@ -326,7 +329,7 @@ class DashboardView extends MarkdownRenderChild {
                 cls: 'pf-dash-tabs',
                 attr: { role: 'group', 'aria-label': t('Dashboard-Bereich', 'Dashboard area') }
             });
-            for (const g of [{ id: '', label: t('Bereiche', 'Areas') }, ...GROUPS.filter(g => cfg.visible.includes(g.id))]) {
+            for (const g of [{ id: '', label: t('Alle Räume', 'All rooms') }, ...GROUPS.filter(g => cfg.visible.includes(g.id))]) {
                 const b = tabs.createEl('button', { text: g.label, attr: { 'aria-pressed': String(this.group === g.id) } });
                 b.onclick = () => {
                     this.group = g.id;
@@ -343,7 +346,7 @@ class DashboardView extends MarkdownRenderChild {
             const label = toolbar.createEl('label');
             const toggle = label.createEl('input', { type: 'checkbox' });
             toggle.checked = this.legacy;
-            label.appendText(t('Bisherige Spezialansichten', 'Previous special views'));
+            label.appendText(t('Bisherige Ansichten zeigen', 'Show previous views'));
             const result = root.createDiv({ attr: { 'aria-live': 'polite' } });
             const draw = () => {
                 result.empty();
@@ -359,19 +362,15 @@ class DashboardView extends MarkdownRenderChild {
                     const grid = result.createDiv({ cls: 'pf-dash-area-grid' });
                     for (const g of GROUPS.filter(g => cfg.visible.includes(g.id))) {
                         const all = cfg.entries.filter(e => e.area === g.id);
-                        const lead = all.find(e => e.lead);
-                        const card = grid.createDiv({ cls: 'pf-home-card pf-dash-area' });
-                        card.createEl('small', {
-                            text: `${all.length} ${t('vorhandene Ansichten', 'existing views')}${all.some(e => e.legacy) ? ` · ${all.filter(e => e.legacy).length} ${t('bisherige Spezialansichten', 'special views')}` : ''}`
-                        });
-                        card.createEl('h2', { text: g.label });
+                        const current = all.filter(e => !e.legacy);
+                        const card = grid.createDiv({ cls: 'pf-home-card pf-dash-area', attr: { 'data-raum': g.id } });
+                        const title = card.createEl('h2');
+                        const lead = all.find(e => e.lead) ?? current[0];
+                        if (lead) link(this.api, title, lead.path, g.label);
+                        else title.setText(g.label);
                         card.createEl('p', { text: g.question });
-                        if (lead) link(this.api, card, lead.path, `${lead.label} ${t('ansehen', 'view')} →`);
-                        const b = card.createEl('button', { text: t('Alle Perspektiven →', 'All perspectives →') });
-                        b.onclick = () => {
-                            this.group = g.id;
-                            void this.render();
-                        };
+                        const list = card.createEl('ul');
+                        for (const e of this.legacy ? all : current) link(this.api, list.createEl('li'), e.path, e.label);
                     }
                 } else {
                     result.createEl('p', { text: `${entries.length} ${t('Ansichten', 'views')}` });
@@ -432,8 +431,8 @@ class DashboardView extends MarkdownRenderChild {
             draw();
             root.createEl('p', {
                 text: t(
-                    'Atlas: Snapshot vom 20. August 2026. LinkedIn-Resonanz: importierte Daten. Die Übersicht öffnet Fachansichten erst bei Auswahl.',
-                    'Atlas: August 20, 2026 snapshot. LinkedIn: imported data. Views open only when selected.'
+                    'Der Projektatlas zeigt den Stand vom letzten Neubau, LinkedIn die importierten Daten.',
+                    'The project atlas shows its last rebuild, LinkedIn the imported data.'
                 ),
                 cls: 'pf-home-warning'
             });
@@ -445,7 +444,10 @@ class DashboardView extends MarkdownRenderChild {
         }
     }
 }
+const APP_MAP = 'Dashboard/App-Landkarte/Daten/apps.json';
+/** Shared header of every dashboard: the rooms, the views of the current room and the chosen project. */
 class PerspectiveView extends MarkdownRenderChild {
+    private page: Element | null = null;
     constructor(
         private api: DashboardApi,
         private path: string,
@@ -455,29 +457,98 @@ class PerspectiveView extends MarkdownRenderChild {
         super(el);
     }
     onload(): void {
+        this.markPage();
         void this.render();
+    }
+    onunload(): void {
+        this.page?.removeClass('pf-raum-seite');
+    }
+    /** Obsidian attaches the block after onload, in a background tab only once the tab is shown. */
+    private markPage(): void {
+        const observer = new ResizeObserver(() => {
+            this.page = this.containerEl.closest('.markdown-preview-view');
+            if (!this.page) return;
+            this.page.addClass('pf-raum-seite');
+            observer.disconnect();
+        });
+        observer.observe(this.containerEl);
+        this.register(() => observer.disconnect());
     }
     private async render(): Promise<void> {
         try {
             const cfg = await this.api.service.config();
-            const container = this.containerEl.createDiv({ cls: 'pf-dash-links' });
-            link(this.api, container, DASHBOARD_NOTE, t('Alle Dashboards', 'All dashboards'));
-            const entries = cfg.entries.filter(e =>
-                this.group === 'books'
-                    ? e.area === 'sources' && cfg.sources.books.some(p => e.source.includes(p) || e.path.startsWith('Dashboard/Bücher'))
-                    : this.group === 'atlas'
-                      ? e.path.startsWith('Dashboard/Projektatlas/')
-                      : this.group === 'activity'
-                        ? e.area === 'care'
-                        : e.area === this.group
-            );
-            for (const e of entries) {
-                const a = link(this.api, container, e.path, e.label);
-                if (e.path === this.path) a.setAttribute('aria-current', 'page');
+            const root = this.containerEl.createDiv({ cls: 'pf-raum' });
+            const head = root.createDiv({ cls: 'pf-raum-kopf' });
+            const rooms = head.createEl('nav', { cls: 'pf-raum-raeume', attr: { 'aria-label': t('Räume', 'Rooms') } });
+            link(this.api, rooms, DASHBOARD_NOTE, t('Alle Räume', 'All rooms'));
+            const room = roomOf(cfg, this.path, this.group);
+            for (const g of GROUPS.filter(g => cfg.visible.includes(g.id) || g.id === room)) {
+                const all = cfg.entries.filter(e => e.area === g.id);
+                const lead = all.find(e => e.lead) ?? all[0];
+                if (!lead) continue;
+                const a = link(this.api, rooms, lead.path, g.label);
+                if (g.id === room) a.setAttribute('aria-current', 'true');
             }
+            const entries = cfg.entries.filter(e => e.area === room);
+            const views = root.createEl('nav', {
+                cls: 'pf-raum-ansichten',
+                attr: { 'aria-label': t('Ansichten in diesem Raum', 'Views in this room') }
+            });
+            const add = (parent: HTMLElement, e: DashboardEntry) => {
+                const a = link(this.api, parent, e.path, e.label);
+                if (e.path === this.path) a.setAttribute('aria-current', 'page');
+            };
+            entries.filter(e => !e.legacy).forEach(e => add(views, e));
+            const legacy = entries.filter(e => e.legacy);
+            if (legacy.length) {
+                const more = views.createEl('details');
+                more.open = legacy.some(e => e.path === this.path);
+                more.createEl('summary', { text: t('Bisherige Ansichten', 'Previous views') });
+                const list = more.createDiv();
+                legacy.forEach(e => add(list, e));
+            }
+            await this.picker(head);
         } catch (e) {
             this.containerEl.createEl('p', { text: String(e), attr: { role: 'alert' } });
         }
+    }
+    /** Without the app map the header stays usable, only the picker is missing. */
+    private async picker(head: HTMLElement): Promise<void> {
+        const app = this.api.plugin.app;
+        let lanes: ReturnType<typeof projectChoices>;
+        try {
+            lanes = projectChoices(JSON.parse(await app.vault.adapter.read(APP_MAP)));
+        } catch {
+            return;
+        }
+        if (!lanes.length) return;
+        const box = head.createDiv({ cls: 'pf-raum-projekt' });
+        const select = box.createEl('select', { attr: { 'aria-label': t('Projekt wählen', 'Choose project') } });
+        select.createEl('option', { text: t('Projekt wählen …', 'Choose project …'), value: '' });
+        for (const lane of lanes) {
+            const group = select.createEl('optgroup', { attr: { label: lane.lane } });
+            lane.apps.forEach(a => group.createEl('option', { text: a.name, value: a.id }));
+        }
+        const note = box.createSpan();
+        const show = (id: string) => {
+            select.value = id;
+            note.empty();
+            const target = lanes
+                .flatMap(l => l.apps)
+                .find(a => a.id === id)
+                ?.notes.find(p => app.vault.getAbstractFileByPath(p) instanceof TFile);
+            if (target) link(this.api, note, target, t('Akte', 'File'));
+        };
+        const stored: unknown = app.loadLocalStorage(PROJECT_KEY);
+        show(typeof stored === 'string' ? stored : '');
+        select.onchange = () => {
+            app.saveLocalStorage(PROJECT_KEY, select.value || null);
+            show(select.value);
+            window.dispatchEvent(new CustomEvent(PROJECT_KEY, { detail: select.value }));
+        };
+        const sync = (e: Event) => show(String((e as CustomEvent<unknown>).detail));
+        window.addEventListener(PROJECT_KEY, sync);
+        this.register(() => window.removeEventListener(PROJECT_KEY, sync));
     }
 }
 class FreshnessView extends MarkdownRenderChild {
