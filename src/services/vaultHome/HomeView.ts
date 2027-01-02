@@ -349,9 +349,9 @@ export class HomeView extends MarkdownRenderChild {
             return;
         }
         this.drawn = key;
-        const focused = this.containerEl.contains(document.activeElement)
-            ? (document.activeElement as HTMLElement).dataset.taste
-            : undefined;
+        const activeElement = this.containerEl.ownerDocument.activeElement;
+        const focused =
+            activeElement?.instanceOf(HTMLElement) && this.containerEl.contains(activeElement) ? activeElement.dataset.taste : undefined;
         const on = (id: ModuleId) => config.modules.some(m => m.id === id && m.enabled);
         const root = createDiv({ cls: `pf-start pf-start-${config.density}` });
         const api = this.plugin.dashboard;
