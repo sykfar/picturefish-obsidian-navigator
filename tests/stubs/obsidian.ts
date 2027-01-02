@@ -268,6 +268,10 @@ export class ButtonComponent {}
 export class SliderComponent {}
 export class WorkspaceLeaf {}
 export class FileSystemAdapter {}
+export class MarkdownRenderChild {
+    constructor(public containerEl: HTMLElement) {}
+}
+
 /** Minimal markdown view so cursor placement can locate editors in tests. */
 export class MarkdownView {
     file: TFile | null = null;

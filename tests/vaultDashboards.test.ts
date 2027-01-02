@@ -9,6 +9,8 @@ import {
     type Page
 } from '../src/services/vaultDashboards/model';
 import { classifyBook, bookRead, isOpenReading } from '../src/services/vaultDashboards/books';
+import { DashboardApi } from '../src/services/vaultDashboards/VaultDashboards';
+import type NotebookNavigatorPlugin from '../src/main';
 const cfg = () => ({
     entries: [{ path: 'Dashboard/Book.md', label: 'Book', area: 'sources' }],
     favorites: ['Dashboard/Book.md', 'Dashboard/Book.md'],
@@ -117,4 +119,13 @@ it('applies the vault task exclusions by folder name on every level and by path 
     expect(excludedFromTasks('02 Projekte/x/Notes/Offene Punkte.md', folders)).toBe(false);
     expect(excludedFromTasks('02 Projekte/Plans.md', folders)).toBe(false);
     expect(excludedFromTasks('03 Bereiche/Produktaufbau/Offene Punkte.md', folders)).toBe(false);
+});
+it('keeps the API that Dataview blocks in vault notes call, although nothing in this repository uses all of it', () => {
+    const api = new DashboardApi({} as NotebookNavigatorPlugin);
+    const typeOf = (owner: object, name: string): string => typeof Reflect.get(owner, name);
+    for (const name of ['pages', 'files', 'tasks', 'taskState', 'taskList', 'classifyBook', 'bookRead', 'coverMap', 'renderTasks']) {
+        expect(typeOf(api, name), name).toBe('function');
+    }
+    expect(typeOf(api.service, 'open'), 'service.open').toBe('function');
+    expect(api.bookRead({ gelesen: true })).toBe(true);
 });

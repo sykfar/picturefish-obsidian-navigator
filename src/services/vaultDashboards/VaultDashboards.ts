@@ -16,7 +16,7 @@ import {
     type Scope,
     type TaskRecord
 } from './model';
-import { classifyBook } from './books';
+import { bookRead, classifyBook } from './books';
 import { DashboardService } from './service';
 const t = (de: string, en: string): string => (getCurrentLanguage() === 'de' ? de : en);
 interface Dv {
@@ -28,6 +28,8 @@ interface Dv {
 export class DashboardApi {
     readonly service: DashboardService;
     readonly classifyBook = classifyBook;
+    /** Called by the Dataview blocks in the vault note "Bücher Übersicht", so it has no caller in this repository. */
+    readonly bookRead = bookRead;
     readonly taskState = taskState;
     readonly taskList = taskList;
     constructor(readonly plugin: NotebookNavigatorPlugin) {
