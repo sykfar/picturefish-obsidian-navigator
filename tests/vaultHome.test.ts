@@ -7,7 +7,8 @@ import {
     taskTitle,
     nextStep,
     dueLabel,
-    readableName
+    readableName,
+    selectEntries
 } from '../src/services/vaultHome/config';
 it('allows explicit safe folders and rejects root, traversal and restricted sources', () => {
     expect(safeHomeFolder('04 Ressourcen/Zeitschriften')).toBe(true);
@@ -87,4 +88,19 @@ it('labels due dates relative to today', () => {
 it('turns folder slugs into names and keeps chosen spellings', () => {
     expect(readableName('lokale-infrastruktur')).toBe('Lokale Infrastruktur');
     expect(readableName('OKR-System')).toBe('OKR-System');
+});
+it('takes module entries only from the configured folders and up to the configured limit', () => {
+    const items = [
+        '02 Projekte/b/README.md',
+        '03 Bereiche/Security/Offene Punkte.md',
+        '02 Projekte/a/README.md',
+        '02 Projekte alt/c.md'
+    ].map(path => ({ path }));
+    const byPath = (a: { path: string }, b: { path: string }) => a.path.localeCompare(b.path);
+    const paths = (folders: string[], limit: number) => selectEntries(items, folders, limit, byPath).map(item => item.path);
+    expect(paths(['02 Projekte'], 5)).toEqual(['02 Projekte/a/README.md', '02 Projekte/b/README.md']);
+    expect(paths(['02 Projekte', '03 Bereiche/Security'], 5)).toHaveLength(3);
+    expect(paths(['02 Projekte', '03 Bereiche/Security'], 1)).toEqual(['02 Projekte/a/README.md']);
+    expect(paths([], 5)).toEqual([]);
+    expect(items[0].path).toBe('02 Projekte/b/README.md');
 });

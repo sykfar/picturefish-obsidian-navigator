@@ -12134,13 +12134,14 @@ settings:
 
 .pf-start-covers {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
 .pf-start-covers a.internal-link {
     border: 1px solid var(--background-modifier-border);
     border-radius: 4px;
-    flex: 1;
+    flex: 1 1 44px;
     font-size: 11px;
     max-width: 90px;
     min-width: 0;

@@ -136,3 +136,15 @@ export function readableName(name: string): string {
         .map(word => word.charAt(0).toLocaleUpperCase('de') + word.slice(1))
         .join(' ');
 }
+/** Entries of one module: only from its source folders, sorted, at most `limit`. No folders means no entries. */
+export function selectEntries<T extends { path: string }>(
+    items: readonly T[],
+    folders: readonly string[],
+    limit: number,
+    compare: (a: T, b: T) => number
+): T[] {
+    return items
+        .filter(item => folders.some(folder => item.path.startsWith(`${folder}/`)))
+        .sort(compare)
+        .slice(0, limit);
+}

@@ -15,6 +15,7 @@ import {
     nextStep,
     plainText,
     readableName,
+    selectEntries,
     safeHomeFolder,
     taskTitle,
     type HomeConfig,
@@ -218,19 +219,14 @@ export class HomeView extends MarkdownRenderChild {
         snap.recent = rows.filter(r => r !== hero).slice(0, config.limit);
 
         const open = new Map(snap.focus.map(f => [f.folder, f.open]));
-        snap.focus = files
+        const focus = files
             .filter(f => this.meta(f).fokus === true)
             .map(f => {
                 const folder = f.parent?.path ?? '';
-                const isReadme = f.basename === 'README';
-                return {
-                    path: f.path,
-                    title: isReadme ? nameOf(f) : (f.parent?.name ?? f.basename),
-                    folder,
-                    open: open.get(folder) ?? null
-                };
-            })
-            .sort((a, b) => a.title.localeCompare(b.title, 'de'));
+                const title = f.basename === 'README' ? nameOf(f) : (f.parent?.name ?? f.basename);
+                return { path: f.path, title, folder, open: open.get(folder) ?? null };
+            });
+        snap.focus = selectEntries(focus, folders('projects'), config.limit, (a, b) => a.title.localeCompare(b.title, 'de'));
 
         const inbox = files.filter(f => within(f, folders('inbox')) && f.basename !== 'README').sort((a, b) => b.stat.mtime - a.stat.mtime);
         snap.inboxTotal = inbox.length;
@@ -248,10 +244,12 @@ export class HomeView extends MarkdownRenderChild {
 
         const books = files.filter(f => this.meta(f).type === 'buch').length;
         snap.figures.sources = t(`${books} Bücher in der Bibliothek`, `${books} books in the library`);
-        const reading = files
-            .filter(f => within(f, folders('reading')) && isOpenReading(this.meta(f)))
-            .sort((a, b) => b.stat.mtime - a.stat.mtime)
-            .slice(0, 4);
+        const reading = selectEntries(
+            files.filter(f => isOpenReading(this.meta(f))),
+            folders('reading'),
+            config.limit,
+            (a, b) => b.stat.mtime - a.stat.mtime
+        );
         snap.reading = await Promise.all(
             reading.map(async f => {
                 const data = this.meta(f);
@@ -417,7 +415,7 @@ export class HomeView extends MarkdownRenderChild {
                 const { head, body } = this.section(right, 'Inbox', 'inbox');
                 if (!waiting) head.createSpan({ cls: 'pf-start-note', text: `${snap.inboxTotal} ${t('Notizen', 'notes')}` });
                 if (waiting) this.placeholder(body, 3);
-                snap.inbox.slice(0, 3).forEach(r => this.row(body, r));
+                snap.inbox.forEach(r => this.row(body, r));
                 if (!waiting && !snap.inboxTotal) {
                     body.createEl('p', { cls: 'pf-start-empty', text: t('Die Inbox ist leer.', 'The inbox is empty.') });
                 }
